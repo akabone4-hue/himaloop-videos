@@ -1,5 +1,20 @@
 [
  {
+  "posted_at": "2026-11-28T14:12:17+00:00",
+  "type": "bomb",
+  "seed": 1,
+  "label_ja": "爆弾まわしの生き残り戦（触れると爆弾が移る。8 色）",
+  "file": "bomb_1.mp4",
+  "duration": 29.6,
+  "title": "Touch to pass the bomb - last ball wins",
+  "title_ja": "触れたら爆弾が移る。8個の生き残り戦",
+  "tiktok_caption": "Touch to pass the bomb - last ball wins\n#ballrace #hotpotato #satisfying #simulation #fyp",
+  "x_post": "Touch to pass the bomb - last ball wins",
+  "asset_url": "https://github.com/akabone4-hue/himaloop-videos/releases/download/videos/bomb_1.mp4",
+  "youtube_url": "https://www.youtube.com/shorts/iZmphyT1gqU",
+  "privacy": "public"
+ },
+ {
   "posted_at": "2026-11-27T22:12:08+00:00",
   "type": "merge",
   "seed": 2,
