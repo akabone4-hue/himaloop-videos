@@ -1,6 +1,6 @@
 # 投稿一覧
 
-最終更新: 2026-11-29 23:12 JST ／ 新しい動画が上に並びます
+最終更新: 2026-11-30 07:09 JST ／ 新しい動画が上に並びます
 
 YouTube・TikTok・X へは自動で投稿されます（TikTok と X は、YouTube の約 10 分後に Buffer 経由）。
 下のリンクと文面は、手で投稿し直したいとき用です。
@@ -11,6 +11,27 @@ YouTube・TikTok・X へは自動で投稿されます（TikTok と X は、YouT
 2. 「TikTok の投稿画面を開く」を押し、保存した mp4 を選ぶ
 3. 下の文面の右上にあるコピーボタンを押し、説明欄に貼って投稿する
 4. X も同じ手順で、X 用の文面を貼る
+
+---
+
+## 11/30（月） 1 strong ball vs 6 weak ones - who digs through first?
+
+- 種類: 条件の違うブロック掘りレース（強い 1 個／2 個／弱い 6 個） ／ 長さ: 24.0秒
+- **[動画をダウンロード](https://github.com/akabone4-hue/himaloop-videos/releases/download/videos/bricks2_3.mp4)**（bricks2_3.mp4）
+- YouTube: https://www.youtube.com/shorts/DN0a6PLDXYk
+
+**TikTok** ／ [TikTok の投稿画面を開く](https://www.tiktok.com/tiktokstudio/upload)
+
+````text
+1 strong ball vs 6 weak ones - who digs through first?
+#brickbreaker #ballrace #satisfying #simulation #fyp
+````
+
+**X** ／ [X の投稿画面を開く](https://x.com/compose/post)
+
+````text
+1 strong ball vs 6 weak ones - who digs through first?
+````
 
 ---
 
