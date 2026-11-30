@@ -1,5 +1,20 @@
 [
  {
+  "posted_at": "2026-11-30T22:13:03+00:00",
+  "type": "plinko",
+  "seed": 1,
+  "label_ja": "600 個のボールを釘の板に落とす（山の形ができる）",
+  "file": "plinko_1.mp4",
+  "duration": 35.4,
+  "title": "600 balls, 12 rows of pegs",
+  "title_ja": "600個のボールと12段の釘",
+  "tiktok_caption": "600 balls, 12 rows of pegs\n#plinko #galtonboard #satisfying #simulation #fyp",
+  "x_post": "600 balls, 12 rows of pegs",
+  "asset_url": "https://github.com/akabone4-hue/himaloop-videos/releases/download/videos/plinko_1.mp4",
+  "youtube_url": "https://www.youtube.com/shorts/GHFa9OyFf98",
+  "privacy": "public"
+ },
+ {
   "posted_at": "2026-11-30T14:12:54+00:00",
   "type": "rps2",
   "seed": 5,
