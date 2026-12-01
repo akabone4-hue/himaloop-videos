@@ -1,6 +1,6 @@
 # 投稿一覧
 
-最終更新: 2026-12-01 07:13 JST ／ 新しい動画が上に並びます
+最終更新: 2026-12-01 23:11 JST ／ 新しい動画が上に並びます
 
 YouTube・TikTok・X へは自動で投稿されます（TikTok と X は、YouTube の約 10 分後に Buffer 経由）。
 下のリンクと文面は、手で投稿し直したいとき用です。
@@ -11,6 +11,27 @@ YouTube・TikTok・X へは自動で投稿されます（TikTok と X は、YouT
 2. 「TikTok の投稿画面を開く」を押し、保存した mp4 を選ぶ
 3. 下の文面の右上にあるコピーボタンを押し、説明欄に貼って投稿する
 4. X も同じ手順で、X 用の文面を貼る
+
+---
+
+## 12/1（火） Every wall hit = +1... until it's full
+
+- 種類: 形を埋め尽くしたあと、色の波が走る ／ 長さ: 26.7秒
+- **[動画をダウンロード](https://github.com/akabone4-hue/himaloop-videos/releases/download/videos/fillwave_2.mp4)**（fillwave_2.mp4）
+- YouTube: https://www.youtube.com/shorts/0Wo8tX1ZqA0
+
+**TikTok** ／ [TikTok の投稿画面を開く](https://www.tiktok.com/tiktokstudio/upload)
+
+````text
+Every wall hit = +1... until it's full
+#ballsimulation #satisfying #simulation #fyp
+````
+
+**X** ／ [X の投稿画面を開く](https://x.com/compose/post)
+
+````text
+Every wall hit = +1... until it's full
+````
 
 ---
 
