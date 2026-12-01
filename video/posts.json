@@ -1,5 +1,20 @@
 [
  {
+  "posted_at": "2026-12-01T22:11:56+00:00",
+  "type": "beams",
+  "seed": 7,
+  "label_ja": "緑の光線に触れると 2 倍、赤の光線に触れると消える",
+  "file": "beams_7.mp4",
+  "duration": 23.8,
+  "title": "Can 1 ball reach 300 before the red beam gets it?",
+  "title_ja": "赤い光線に消される前に、300個まで増える？",
+  "tiktok_caption": "Can 1 ball reach 300 before the red beam gets it?\n#ballsimulation #satisfying #simulation #fyp",
+  "x_post": "Can 1 ball reach 300 before the red beam gets it?",
+  "asset_url": "https://github.com/akabone4-hue/himaloop-videos/releases/download/videos/beams_7.mp4",
+  "youtube_url": "https://www.youtube.com/shorts/Q9MiWiA3lFU",
+  "privacy": "public"
+ },
+ {
   "posted_at": "2026-12-01T14:11:43+00:00",
   "type": "fillwave",
   "seed": 2,
