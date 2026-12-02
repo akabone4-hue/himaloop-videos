@@ -16,8 +16,8 @@ import math
 import pygame
 import pymunk
 
-from engine import CX, CY, hsv, mix, penta
-from sims_pack import _ball, _ring, _space, _steps
+from engine import CX, CY, mix, penta
+from sims_pack import _ball, _ring, _space, _squeeze_color, _steps
 
 GREY_DARK, GREY = (95, 95, 100), (150, 150, 156)
 # beams: 下の数字は試算で決めた（20 回のうち 17 回が 22〜40 秒、中央 28.7 秒）。変えたら tools/balance.py beams で見直す
@@ -91,15 +91,18 @@ def _run(v, rng, mech, caption, cap=320, br=10.0, bottom=CY + 580):
     sp = _space(gravity=0.0)
     sp.iterations = 12
     m = mech(sp, rng, br)
-    hue0 = rng.random()
+    rng.random()                               # 以前は色に使っていた乱数。動きを変えないよう、同じ回数だけ引く
+    squeezes = {}                              # 玉の body → 増えた回数（色はこれだけで決まる。QUALITY.md の決まり 15）
 
-    def colour(t):
-        return hsv(hue0 + t * 0.055 + rng.uniform(-0.02, 0.02), 1.0, 1.0)
+    def colour(body=None):
+        rng.uniform(-0.02, 0.02)               # 同上
+        g = squeezes.get(body, 0) + 1 if body is not None else 0
+        return g, _squeeze_color(g)
 
     balls = []                                 # [body, shape, 色, 次に増えてよい時刻]
     a0 = rng.uniform(0, math.tau)
     b, c = _ball(sp, m["start"], br, vel=(math.cos(a0) * 430, math.sin(a0) * 430), elasticity=1.0, friction=0.0)
-    balls.append([b, c, colour(0.0), 0.3])
+    balls.append([b, c, colour()[1], 0.3])
     rings = []                                 # 増えた瞬間に広がる輪 [x, y, 色, 経過時間]
     gone = []                                  # 消えた瞬間のしるし [x, y, 経過時間]
     peak = 1
@@ -168,10 +171,12 @@ def _run(v, rng, mech, caption, cap=320, br=10.0, bottom=CY + 580):
                     tx, ty = -n[1], n[0]
                     p1, v1 = (x + tx * 3, y + ty * 3), (tx * 520, ty * 520)
                     p2, v2 = (x - tx * 3, y - ty * 3), (-tx * 520, -ty * 520)
-                col = colour(t)
+                g, col = colour(body)                          # 1 つ先の色へ。割れて出た玉も同じ色（同じ回数）を引き継ぐ
+                squeezes[body] = g
                 body.position, body.velocity = p1, v1
                 item[2], item[3] = col, t + rng.uniform(*wait)
                 nb, nc = _ball(sp, p2, br, vel=v2, elasticity=1.0, friction=0.0)
+                squeezes[nb] = g
                 balls.append([nb, nc, col, t + rng.uniform(*wait)])
                 rings.append([x, y, col, 0.0])
                 born += 1

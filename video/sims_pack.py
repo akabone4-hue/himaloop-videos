@@ -211,16 +211,19 @@ def run_arms(v, rng):
             sp.add(seg)
         arms.append([rotor, np.array(pts[:-1], dtype=float), np.array(pts[1:], dtype=float), pts])
 
-    hue0 = rng.random()
+    rng.random()                               # 以前は色に使っていた乱数。動きを変えないよう、同じ回数だけ引く
+    squeezes = {}                              # 玉の body → 潰された回数（色はこれだけで決まる）
 
-    def colour(t):
-        return hsv(hue0 + t * 0.055 + rng.uniform(-0.02, 0.02), 1.0, 1.0)
+    def colour(body=None):
+        rng.uniform(-0.02, 0.02)               # 同上
+        g = squeezes.get(body, 0) + 1 if body is not None else 0
+        return g, _squeeze_color(g)
 
     balls = []                                 # [body, shape, 色, 次に増えてよい時刻]
     a0 = rng.uniform(0, math.tau)
     b, c = _ball(sp, (CX + rng.uniform(-80, 80), CY + rng.uniform(-80, 80)), br,
                  vel=(math.cos(a0) * 430, math.sin(a0) * 430), elasticity=1.0, friction=0.0)
-    balls.append([b, c, colour(0.0), 0.3])
+    balls.append([b, c, colour()[1], 0.3])
     rings = []                                 # 増えた瞬間に広がる輪 [x, y, 色, 経過時間]
     per_arm = [0, 0, 0, 0]                     # アームごとの「潰して増やした回数」（左上・右上・右下・左下）
     n_steps, dt = _steps(v)
@@ -267,7 +270,8 @@ def run_arms(v, rng):
                     continue
                 item[3] = t + rng.uniform(0.6, 1.0)
                 body = item[0]
-                col = colour(t)
+                g, col = colour(body)          # 潰された玉は 1 つ先の色になり、割れて出た玉も同じ色（同じ回数）を引き継ぐ
+                squeezes[body] = g
                 # その場で 2 つに割れ、壁に沿って左右へ弾け飛ぶ（少しだけ箱の内側へも押し出す）
                 nx_, ny_ = float(inward[i][0]), float(inward[i][1])
                 tx_, ty_ = -ny_, nx_
@@ -277,6 +281,7 @@ def run_arms(v, rng):
                 body.position = (body.position.x + tx_ * 3, body.position.y + ty_ * 3)
                 a = 0.0
                 balls.append([nb, nc, col, t + rng.uniform(0.6, 1.0)])
+                squeezes[nb] = g
                 item[2] = col
                 rings.append([body.position.x, body.position.y, col, 0.0])
                 per_arm[int(which[i])] += 1
@@ -653,7 +658,7 @@ def _squeeze_color(g):
     return tuple(int(c) for c in hsv(0.58 + g / SQUEEZE_STEPS, 0.85, 1.0))
 
 
-def run_gear(v, rng, pairs=1, rho=150.0, slow=1.0, cap=1000, by_squeezes=False):
+def run_gear(v, rng, pairs=1, rho=150.0, slow=1.0, cap=1000, by_squeezes=True):
     """円の中心の歯車に、半円のアームが 2 本付いて逆向きに回る。2 本のアームがすれ違うときに
     あいだに挟まれて潰されたボールは 2 個に増える。増えるほど粒が小さくなり、最後は円が割れる。"""
     R = 470.0
