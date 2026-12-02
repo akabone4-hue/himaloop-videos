@@ -42,7 +42,8 @@ python video/tools/smoke.py --golden      全部の型が動くか、順番待�
 **予定**（2026-12-02 昼）
 
 順番待ち（`post_queue.txt`）は 12/02 朝の `beams` で空になった。**12/02 夜からは、`ROTATION` を順に回して自動で新しい動画を作る。**
-12/02 weapon・glass、12/03 bricks・battle、12/04 rings・arms、12/05 multiply・hammer …の順（朝・夜）。
+12/02 夜 glass、12/03 bricks・battle、12/04 rings・arms、12/05 multiply・hammer …の順（朝・夜）。
+`python video/next_post.py` は「いまの枠」の型を出すので、昼に見ると朝の枠の型（12/02 なら weapon）が出る。夜に出るのはその次の型。
 この並びは最初のころの型が先で、伸びた型（gear2・towers2・grow・cannons）は 1 週間以上あとになる。並べ直すかを持ち主に提案中。
 自動で作られる動画は、だれも目で見ていない（投稿前の関門は「壊れていないか」だけを見る）。
 
