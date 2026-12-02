@@ -1,5 +1,20 @@
 [
  {
+  "posted_at": "2026-12-02T14:13:00+00:00",
+  "type": "gear2",
+  "seed": 202612021,
+  "label_ja": "歯車の別バージョン（アーム 4 本。挟まれて潰されると 2 個に増える）",
+  "file": "gear2_202612021.mp4",
+  "duration": 27.7,
+  "title": "1 ball, 4 arms, 2,000 balls",
+  "title_ja": "ボール1個と4本のアーム、2,000個まで",
+  "tiktok_caption": "1 ball, 4 arms, 2,000 balls\n#ballsimulation #satisfying #simulation #fyp",
+  "x_post": "1 ball, 4 arms, 2,000 balls",
+  "asset_url": "https://github.com/akabone4-hue/himaloop-videos/releases/download/videos/gear2_202612021.mp4",
+  "youtube_url": "https://www.youtube.com/shorts/lWpnMYKqyRQ",
+  "privacy": "public"
+ },
+ {
   "posted_at": "2026-12-01T22:11:56+00:00",
   "type": "beams",
   "seed": 7,
