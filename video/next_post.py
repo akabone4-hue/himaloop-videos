@@ -12,16 +12,19 @@ import argparse
 import json
 import os
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 QUEUE = os.path.join(HERE, "post_queue.txt")
 # 自動投稿で回す型。確認が済んだものだけを入れる。
 # 入れていないもの: fill（参考動画なしで保留）、marble・faces・chime（3D。自動投稿に入れるかは検討中）
-ROTATION = ["towers", "colorwar", "walls", "gear", "weapon", "glass", "bricks", "battle", "rings", "arms",
-            "multiply", "hammer", "music", "rays", "cam", "grow",
-            # 2026-11-23 に「合格」と言われた型
-            "cannons", "merge", "bomb", "towers2", "blackhole", "bricks2", "rps2", "gear2", "beams"]
+# 並びは 2026-12-02 に、それまでの再生数の多い順に直した（持ち主の指示）。似た型が続かないようにしてある。
+# 並べ直したら、下の ROTATION_START も「この並びの先頭を出す枠」に合わせる。
+ROTATION = ["gear2", "towers2", "grow", "cannons", "gear", "merge", "blackhole", "rings", "towers", "bomb",
+            "cam", "weapon", "hammer", "colorwar", "battle", "music", "multiply", "bricks2", "glass", "walls",
+            "bricks", "rays", "beams", "rps2", "arms"]
+# ROTATION の先頭を出す枠（日付, その日の何番目の枠か。0 = 朝、1 = 夜）
+ROTATION_START = (date(2026, 12, 2), 1)
 
 
 def read_queue():
@@ -83,7 +86,7 @@ def already_posted(now=None):
 
 def rotation_pick(day, idx):
     """予約リストが空のときに作る動画（種類, シード）。枠ごとに種類もシードも変わる（同じ日に同じ動画を 2 回出さない）。"""
-    n = day.toordinal() * len(POST_TIMES) + idx
+    n = (day.toordinal() - ROTATION_START[0].toordinal()) * len(POST_TIMES) + idx - ROTATION_START[1]
     return ROTATION[n % len(ROTATION)], int(day.strftime("%Y%m%d")) * 10 + idx
 
 
