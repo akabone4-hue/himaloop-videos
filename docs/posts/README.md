@@ -1,6 +1,6 @@
 # 投稿一覧
 
-最終更新: 2026-12-03 23:13 JST ／ 新しい動画が上に並びます
+最終更新: 2026-12-04 07:13 JST ／ 新しい動画が上に並びます
 
 YouTube・TikTok・X へは自動で投稿されます（TikTok と X は、YouTube の約 10 分後に Buffer 経由）。
 下のリンクと文面は、手で投稿し直したいとき用です。
@@ -11,6 +11,27 @@ YouTube・TikTok・X へは自動で投稿されます（TikTok と X は、YouT
 2. 「TikTok の投稿画面を開く」を押し、保存した mp4 を選ぶ
 3. 下の文面の右上にあるコピーボタンを押し、説明欄に貼って投稿する
 4. X も同じ手順で、X 用の文面を貼る
+
+---
+
+## 12/4（金） One cannon that keeps doubling, or a whole row from the start?
+
+- 種類: 条件の違う 3 つの砲台。壁を最初に壊すのは？ ／ 長さ: 41.2秒
+- **[動画をダウンロード](https://github.com/akabone4-hue/himaloop-videos/releases/download/videos/cannons_202612040.mp4)**（cannons_202612040.mp4）
+- YouTube: https://www.youtube.com/shorts/VfTglsS57oc
+
+**TikTok** ／ [TikTok の投稿画面を開く](https://www.tiktok.com/tiktokstudio/upload)
+
+````text
+One cannon that keeps doubling, or a whole row from the start?
+#simulation #satisfying #fyp
+````
+
+**X** ／ [X の投稿画面を開く](https://x.com/compose/post)
+
+````text
+One cannon that keeps doubling, or a whole row from the start?
+````
 
 ---
 
