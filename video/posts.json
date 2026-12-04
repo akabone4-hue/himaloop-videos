@@ -1,5 +1,20 @@
 [
  {
+  "posted_at": "2026-12-04T22:11:42+00:00",
+  "type": "merge",
+  "seed": 202612050,
+  "label_ja": "同じ数字のボールが触れるとまとまって倍になる（1024 まで）",
+  "file": "merge_202612050.mp4",
+  "duration": 29.8,
+  "title": "Same number = merge. Can it reach 1024?",
+  "title_ja": "同じ数字がくっつくと倍。1024まで",
+  "tiktok_caption": "Same number = merge. Can it reach 1024?\n#satisfying #merge #simulation #fyp",
+  "x_post": "Same number = merge. Can it reach 1024?",
+  "asset_url": "https://github.com/akabone4-hue/himaloop-videos/releases/download/videos/merge_202612050.mp4",
+  "youtube_url": "https://www.youtube.com/shorts/VOj2WMSmpgc",
+  "privacy": "public"
+ },
+ {
   "posted_at": "2026-12-04T14:13:14+00:00",
   "type": "gear",
   "seed": 202612041,
