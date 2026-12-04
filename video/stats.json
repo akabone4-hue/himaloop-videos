@@ -3951,14 +3951,28 @@
   "date": "2026-12-04",
   "videos": {
    "VfTglsS57oc": {
-    "views": 2,
-    "likes": 0,
+    "views": 1552,
+    "likes": 12,
     "comments": 0,
-    "privacy": "public"
+    "privacy": "public",
+    "tiktok_reactions": 0,
+    "tiktok_comments": 0,
+    "tiktok_engagementRate": 0,
+    "tiktok_views": 0,
+    "tiktok_shares": 0,
+    "tiktok_reach": 0,
+    "tiktok_totalTimeWatched": 0,
+    "tiktok_averageTimeWatched": 0,
+    "x_reactions": 0,
+    "x_comments": 0,
+    "x_engagementRate": 0,
+    "x_reposts": 0,
+    "x_impressions": 0,
+    "x_clicks": 0
    },
    "ccWhiWbVAOQ": {
-    "views": 960,
-    "likes": 16,
+    "views": 1376,
+    "likes": 19,
     "comments": 0,
     "privacy": "public",
     "tiktok_reactions": 0,
@@ -3977,8 +3991,8 @@
     "x_clicks": 0
    },
    "m4FF0svVFic": {
-    "views": 3698,
-    "likes": 91,
+    "views": 7844,
+    "likes": 81,
     "comments": 1,
     "privacy": "public",
     "x_reactions": 0,
@@ -3989,8 +4003,8 @@
     "x_clicks": 0
    },
    "lWpnMYKqyRQ": {
-    "views": 8740,
-    "likes": 171,
+    "views": 9538,
+    "likes": 144,
     "comments": 2,
     "privacy": "public",
     "x_reactions": 0,
@@ -4001,7 +4015,7 @@
     "x_clicks": 0
    },
    "Q9MiWiA3lFU": {
-    "views": 1355,
+    "views": 1370,
     "likes": 3,
     "comments": 0,
     "privacy": "public",
@@ -4018,8 +4032,8 @@
     "x_clicks": 0
    },
    "0Wo8tX1ZqA0": {
-    "views": 6498,
-    "likes": 60,
+    "views": 6731,
+    "likes": 65,
     "comments": 1,
     "privacy": "public",
     "a_views": 2778,
@@ -4035,7 +4049,7 @@
     "x_clicks": 0
    },
    "GHFa9OyFf98": {
-    "views": 1240,
+    "views": 1263,
     "likes": 17,
     "comments": 0,
     "privacy": "public",
@@ -4052,7 +4066,7 @@
     "x_clicks": 0
    },
    "HAVo2l2rwbg": {
-    "views": 1129,
+    "views": 1134,
     "likes": 5,
     "comments": 0,
     "privacy": "public",
@@ -4069,11 +4083,11 @@
     "x_clicks": 0
    },
    "DN0a6PLDXYk": {
-    "views": 1553,
+    "views": 1565,
     "likes": 11,
     "comments": 1,
     "privacy": "public",
-    "a_views": 1461,
+    "a_views": 1444,
     "avg_pct": 75.93,
     "avg_sec": 18.0,
     "shares": 0,
@@ -4086,15 +4100,15 @@
     "x_clicks": 0
    },
    "4uWBXzjdh1Y": {
-    "views": 1831,
+    "views": 1834,
     "likes": 27,
     "comments": 0,
     "privacy": "public",
-    "a_views": 1814,
+    "a_views": 1798,
     "avg_pct": 94.62,
     "avg_sec": 23.0,
     "shares": 0,
-    "subs": 0,
+    "subs": 1,
     "x_reactions": 0,
     "x_comments": 0,
     "x_engagementRate": 0,
@@ -4103,11 +4117,11 @@
     "x_clicks": 0
    },
    "YaraGsslxds": {
-    "views": 7998,
+    "views": 8002,
     "likes": 49,
     "comments": 1,
     "privacy": "public",
-    "a_views": 7946,
+    "a_views": 7944,
     "avg_pct": 100.56,
     "avg_sec": 39.0,
     "shares": 0,
@@ -4120,7 +4134,7 @@
     "x_clicks": 0
    },
    "iZmphyT1gqU": {
-    "views": 1359,
+    "views": 1361,
     "likes": 13,
     "comments": 0,
     "privacy": "public",
@@ -4137,7 +4151,7 @@
     "x_clicks": 0
    },
    "FayqjvGXXzA": {
-    "views": 2121,
+    "views": 2125,
     "likes": 16,
     "comments": 2,
     "privacy": "public",
@@ -4154,7 +4168,7 @@
     "x_clicks": 0
    },
    "Tb7pwsQJOdE": {
-    "views": 4677,
+    "views": 4683,
     "likes": 49,
     "comments": 0,
     "privacy": "public",
@@ -4171,11 +4185,11 @@
     "x_clicks": 0
    },
    "3mql1-w7tLY": {
-    "views": 15586,
+    "views": 15588,
     "likes": 101,
     "comments": 1,
     "privacy": "public",
-    "a_views": 15603,
+    "a_views": 15586,
     "avg_pct": 105.37999999999998,
     "avg_sec": 27.0,
     "shares": 0,
@@ -4188,7 +4202,7 @@
     "x_clicks": 0
    },
    "42lrzdKIK1Q": {
-    "views": 6015,
+    "views": 6017,
     "likes": 55,
     "comments": 7,
     "privacy": "public",
@@ -4205,7 +4219,7 @@
     "x_clicks": 0
    },
    "p2OcZayWmKo": {
-    "views": 1384,
+    "views": 1386,
     "likes": 9,
     "comments": 0,
     "privacy": "public",
@@ -4222,7 +4236,7 @@
     "x_clicks": 0
    },
    "53f4O6ovRkE": {
-    "views": 1493,
+    "views": 1495,
     "likes": 23,
     "comments": 0,
     "privacy": "public",
@@ -4239,7 +4253,7 @@
     "x_clicks": 0
    },
    "XheT0pA06UE": {
-    "views": 1636,
+    "views": 1637,
     "likes": 18,
     "comments": 0,
     "privacy": "public",
@@ -4256,7 +4270,7 @@
     "x_clicks": 0
    },
    "BKnFYXR3_BE": {
-    "views": 1449,
+    "views": 1450,
     "likes": 18,
     "comments": 0,
     "privacy": "public",
@@ -4273,7 +4287,7 @@
     "x_clicks": 0
    },
    "qR1avpsgZeo": {
-    "views": 723,
+    "views": 722,
     "likes": 5,
     "comments": 1,
     "privacy": "public",
@@ -4307,7 +4321,7 @@
     "x_clicks": 0
    },
    "e2P10hreeGU": {
-    "views": 1349,
+    "views": 1350,
     "likes": 5,
     "comments": 0,
     "privacy": "public",
@@ -4324,7 +4338,7 @@
     "x_clicks": 0
    },
    "iYbTmwm3VQM": {
-    "views": 1514,
+    "views": 1515,
     "likes": 12,
     "comments": 0,
     "privacy": "public",
@@ -4341,11 +4355,11 @@
     "x_clicks": 0
    },
    "sz0c4TY6K5A": {
-    "views": 23620,
+    "views": 23618,
     "likes": 120,
     "comments": 9,
     "privacy": "public",
-    "a_views": 23620,
+    "a_views": 23614,
     "avg_pct": 91.22,
     "avg_sec": 26.0,
     "shares": 5,
@@ -4358,7 +4372,7 @@
     "x_clicks": 0
    },
    "NMIfHBVv8os": {
-    "views": 1288,
+    "views": 1284,
     "likes": 9,
     "comments": 1,
     "privacy": "public",
@@ -4375,7 +4389,7 @@
     "x_clicks": 0
    },
    "avHjh_ck6Ok": {
-    "views": 1537,
+    "views": 1538,
     "likes": 9,
     "comments": 3,
     "privacy": "public",
@@ -4409,7 +4423,7 @@
     "x_clicks": 0
    },
    "0ZMtdKle4x8": {
-    "views": 1336,
+    "views": 1333,
     "likes": 4,
     "comments": 0,
     "privacy": "public",
