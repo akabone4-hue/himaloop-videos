@@ -33,7 +33,7 @@ def one(job):
     import registry
     try:
         v = engine.Video("", dry=True)
-        meta = registry.SIMS[name]["run"](v, random.Random(seed)) or {}
+        meta = registry.SIMS[name]["run"](v, engine.Rng(seed)) or {}
         return name, seed, round(v.finish(), 2), str(meta.get("result", ""))[:80], None
     except Exception as e:
         return name, seed, None, "", repr(e)[:200]

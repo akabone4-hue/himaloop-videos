@@ -8,6 +8,7 @@
 import colorsys
 import math
 import os
+import random
 import subprocess
 import wave
 
@@ -26,6 +27,15 @@ CX, CY = W // 2, 930        # 画面下はアプリのUIに隠れるので、中
 
 
 # ---------------------------------------------------------------- colors
+class Rng(random.Random):
+    """シードを覚えている乱数。出てくる数は random.Random(seed) とまったく同じ。
+    型の側が「何周目の動画か」を知るために使う（variants.py）。"""
+
+    def __init__(self, seed=None):
+        super().__init__(seed)
+        self.seed_value = seed
+
+
 def hsv(h, s=1.0, v=1.0):
     r, g, b = colorsys.hsv_to_rgb(h % 1.0, max(0.0, min(1.0, s)), max(0.0, min(1.0, v)))
     return int(r * 255), int(g * 255), int(b * 255)

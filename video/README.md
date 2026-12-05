@@ -73,6 +73,7 @@ python video/make.py rings --preview       # 低画質で手早く確認
 | `make.py` | 入口。種類とシードを決めて書き出す |
 | `registry.py` | 種類の一覧と、投稿用テキストの生成 |
 | `engine.py` | 描画・音の合成・mp4 への書き出し |
+| `variants.py` | 同じ型でも、回ごとに見た目と条件を変えるための「回の番号」（何周目かで、形・色・数字の組を順番に使う） |
 | `melodies.py` | 曲の音符データ |
 | `sims_ring.py` | grow / rings / multiply |
 | `sims_arena.py` | colorwar / battle |

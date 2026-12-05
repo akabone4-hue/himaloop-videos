@@ -16,7 +16,7 @@ import sims_tower
 
 SIMS = {
     "grow": {
-        "run": sims_ring.run_grow, "length": (22, 45), "ja": "バウンドするたびに大きくなるボール（当たるたびに曲が進む）",
+        "run": sims_ring.run_grow, "length": (22, 45), "variants": True, "ja": "バウンドするたびに大きくなるボール（当たるたびに曲が進む。回ごとに入れ物の形と曲が変わる）",
         "titles": ["ボールが跳ねるたびに大きくなる", "Ball gets bigger every bounce"],
     },
     "rings": {
@@ -112,7 +112,7 @@ SIMS = {
         "titles": ["小さくて弱いか、大きくて強いか。生き残るのは？", "Small with 3 lives or big with 15 - who survives?"],
     },
     "gear2": {
-        "run": sims_pack.run_gear2, "length": (22, 40), "ja": "歯車の別バージョン（アーム 4 本。挟まれて潰されると 2 個に増える）",
+        "run": sims_pack.run_gear2, "length": (22, 40), "variants": True, "ja": "歯車の別バージョン（アーム 4 本か 6 本。挟まれて潰されると 2 個に増える。回ごとに形と色が変わる）",
         "titles": ["4本のアームに潰されるたび2倍", "Squeezed = x2 (4 arms)"],
     },
     "bomb": {
@@ -124,7 +124,7 @@ SIMS = {
         "titles": ["600個のボール、どこに落ちる？", "Where do 600 balls land?"],
     },
     "towers2": {
-        "run": sims_tower.run_towers2, "length": (30, 50), "search": False, "ja": "3 つの塔の別バージョン（階ごとに 2 倍／毎秒増える／増えない）",
+        "run": sims_tower.run_towers2, "length": (30, 50), "search": False, "ja": "3 つの塔の別バージョン（階ごとに 2〜3 倍／毎秒増える／増えない。回ごとに数字・階の数・色が変わる）",
         "titles": ["倍々か、毎秒増えるか、最初から大勢か", "x2 per floor vs +80 per second vs 1,500 from the start"],
     },
     "cannons": {
@@ -153,7 +153,7 @@ SIMS = {
         "titles": ["1個のボールが円を埋め尽くすまで", "1 ball fills the whole circle"],
     },
     "gear": {
-        "run": sims_pack.run_gear, "length": (27, 40), "ja": "歯車の2本のアームに挟まれて潰されたボールが2個に増える",
+        "run": sims_pack.run_gear, "length": (27, 40), "variants": True, "ja": "歯車の2本のアームに挟まれて潰されたボールが2個に増える",
         "titles": ["挟まれると2倍", "Squeezed = x2"],
     },
     "arms": {
@@ -377,13 +377,14 @@ COPY = {
         "hash": ["#plinko", "#galtonboard"], "keys": ["plinko", "galton board", "satisfying", "ピンボール", "確率"],
     },
     "towers2": {
-        "en": ["x2 per floor vs +80 per second vs 1,500 from the start", "3 towers, 3 rules - who breaks floor 10 first?",
-               "Doubling, steady growth, or a huge head start?"],
-        "ja": ["倍々か、毎秒増えるか、最初から大勢か", "3つの塔、10階を最初に壊すのは？", "2倍ずつ・毎秒80個・最初から1,500個"],
+        "en": ["x{mul} per floor vs +{per} per second vs {big} from the start", "3 towers, 3 rules - who breaks floor {floors} first?",
+               "x{mul} every floor, +{per} every second, or {big} from the start?"],
+        "ja": ["{mul}倍ずつか、毎秒増えるか、最初から大勢か", "3つの塔、{floors}階を最初に壊すのは？", "{mul}倍ずつ・毎秒{per}個・最初から{big}個"],
         "rule_en": "Every hit takes 1 HP off the floor, and each floor is tougher than the one above. "
-                   "One tower doubles on every floor, one gains balls every second, and one starts huge but never grows.",
+                   "One tower multiplies by {mul} on every floor, one gains {per} balls every second, "
+                   "and one starts with {big} but never grows.",
         "rule_ja": "ボールが床に当たるたびに床の体力が1減り、下の階ほど固くなります。"
-                   "階ごとに2倍になる塔、毎秒ボールが増える塔、最初から大勢で増えない塔の3つです。",
+                   "階ごとに{mul}倍になる塔、毎秒{per}個ずつ増える塔、最初から{big}個で増えない塔の3つです。",
         "ask_en": "Which tower did you pick?", "ask_ja": "どの塔を選んだ？",
         "hash": ["#simulation", "#satisfying"], "keys": ["simulation race", "exponential growth", "tower", "倍々"],
     },
@@ -439,9 +440,9 @@ COPY = {
         "hash": ["#ballescape", "#bouncingball"], "keys": ["ball escape", "bouncing ball", "ボール 脱出", "リング"],
     },
     "grow": {
-        "en": ["Ball gets bigger every bounce", "It grows until it fills the circle",
+        "en": ["Ball gets bigger every bounce ({shape})", "It grows until it fills the {shape}",
                "{song} but the ball keeps growing"],
-        "ja": ["跳ねるたびに大きくなるボール", "円いっぱいになるまで大きくなる", "跳ねるたびに「{songj}」が進む"],
+        "ja": ["跳ねるたびに大きくなるボール（{shapej}）", "{shapej}いっぱいになるまで大きくなる", "跳ねるたびに「{songj}」が進む"],
         "rule_en": "The ball grows with every bounce, and every bounce plays the next note.",
         "rule_ja": "跳ねるたびにボールが大きくなり、当たるたびに曲が1音進みます。",
         "ask_en": "How many bounces did you guess?", "ask_ja": "何回で埋まると思った？",
@@ -498,13 +499,13 @@ COPY.update({
         "hash": ["#ballrace", "#survival"], "keys": ["ball race", "survival", "last one standing", "生き残り"],
     },
     "gear2": {
-        "en": ["Squeezed = x2 (4 arms)", "1 ball, 4 arms, 2,000 balls", "Twice the arms, twice the squeezing"],
-        "ja": ["4本のアームに潰されるたび2倍", "ボール1個と4本のアーム、2,000個まで", "アームが倍なら、潰される回数も倍"],
-        "rule_en": "Four arms spin, two each way. A ball squeezed between two arms that pass each other splits in two. "
+        "en": ["Squeezed = x2 ({arms} arms)", "1 ball, {arms} arms, {cap} balls", "More arms, more squeezing ({arms} arms)"],
+        "ja": ["{arms}本のアームに潰されるたび2倍", "ボール1個と{arms}本のアーム、{cap}個まで", "アームが増えれば、潰される回数も増える（{arms}本）"],
+        "rule_en": "{arms} arms spin, half of them each way. A ball squeezed between two arms that pass each other splits in two. "
                    "Every squeeze moves the color one step, so the color shows how often a ball was squeezed. "
-                   "At 2,000 balls the circle breaks.",
-        "rule_ja": "4本のアームが2本ずつ逆向きに回っています。すれ違うアームに挟まれて潰されたボールは2個に増えます。"
-                   "潰されるたびに色が1段進むので、色を見ると何回潰されたかが分かります。2,000個になると円が割れます。",
+                   "At {cap} balls the circle breaks.",
+        "rule_ja": "{arms}本のアームが半分ずつ逆向きに回っています。すれ違うアームに挟まれて潰されたボールは2個に増えます。"
+                   "潰されるたびに色が1段進むので、色を見ると何回潰されたかが分かります。{cap}個になると円が割れます。",
         "ask_en": "Which color took over the most?", "ask_ja": "一番広がったのは何色？",
         "hash": ["#ballsimulation", "#satisfying"], "keys": ["ball simulation", "satisfying", "multiply", "ボール 増える"],
     },
@@ -553,6 +554,8 @@ WEAPON_JA = {"SWORD": "剣", "DAGGER": "短剣", "SPEAR": "槍", "HAMMER": "ハ�
 def _fill(text, meta):
     song = meta.get("song") or {}
     a, _, b = (meta.get("title_extra") or " vs ").partition(" vs ")
+    for key, val in (meta.get("fill") or {}).items():      # 回ごとに変わる数字（アームの本数、塔の条件など）
+        text = text.replace("{" + key + "}", str(val))
     return (text.replace("{A}", a).replace("{B}", b)
             .replace("{Aj}", WEAPON_JA.get(a, a)).replace("{Bj}", WEAPON_JA.get(b, b))
             .replace("{song}", song.get("title", "")).replace("{songj}", song.get("title_ja", song.get("title", ""))))
@@ -570,8 +573,8 @@ def post_meta(name, meta, seed=0):
     credit_en = f"Music: {song['title']} / {song['composer']} (public domain, synthesized)" if song else ""
     credit_ja = f"曲: {song.get('title_ja', song['title'])}（{song['composer']}、著作権切れ。音は自作の合成音）" if song else ""
     tags_line = " ".join(dict.fromkeys(c["hash"] + COMMON_HASH))       # 同じタグを 2 回書かない
-    desc_en = "\n".join(x for x in [c["rule_en"], c["ask_en"], credit_en, "", tags_line] if x is not None)
-    desc_ja = "\n".join(x for x in [c["rule_ja"], c["ask_ja"], credit_ja, "", tags_line] if x is not None)
+    desc_en = "\n".join(x for x in [_fill(c["rule_en"], meta), c["ask_en"], credit_en, "", tags_line] if x is not None)
+    desc_ja = "\n".join(x for x in [_fill(c["rule_ja"], meta), c["ask_ja"], credit_ja, "", tags_line] if x is not None)
     desc_en = desc_en.replace("\n\n\n", "\n\n")
     desc_ja = desc_ja.replace("\n\n\n", "\n\n")
     # TikTok と X は世界向けに英語のみ。

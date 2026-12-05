@@ -15,6 +15,8 @@ import pygame
 import pygame.gfxdraw
 import pymunk
 
+import variants
+
 from engine import ARP_PAT, ARP_PROG, CX, CY, H, W, Particles, hsv, mix, penta
 
 GLASS_FREE = 0.40        # 砲台に 1 発が補給される間隔（秒）
@@ -214,10 +216,12 @@ def run_arms(v, rng):
     rng.random()                               # 以前は色に使っていた乱数。動きを変えないよう、同じ回数だけ引く
     squeezes = {}                              # 玉の body → 潰された回数（色はこれだけで決まる）
 
+    look = variants.pick(rng, SQUEEZE_LOOKS, shift=1)      # 色の出だしは回ごとに変える（動きは変わらない）
+
     def colour(body=None):
         rng.uniform(-0.02, 0.02)               # 同上
         g = squeezes.get(body, 0) + 1 if body is not None else 0
-        return g, _squeeze_color(g)
+        return g, _squeeze_color(g, look)
 
     balls = []                                 # [body, shape, 色, 次に増えてよい時刻]
     a0 = rng.uniform(0, math.tau)
@@ -646,25 +650,42 @@ def _glow_sprite(size=256):
 
 
 def run_gear2(v, rng):
-    """歯車の別バージョン: アームが 4 本（2 本ずつ逆向き）。すれ違う回数が倍になる。"""
-    return run_gear(v, rng, pairs=2, rho=135.0, slow=0.5, cap=2000, by_squeezes=True)
+    """gear の別バージョン: アームが 4 本か 6 本。回ごとに、アームの本数・形と、色の出だしが変わる（variants.py）。"""
+    return run_gear(v, rng, by_squeezes=True, look=variants.pick(rng, SQUEEZE_LOOKS), **variants.pick(rng, GEAR2_SHAPES))
 
 
 # 色を「潰された回数」で決めるときの色の並び（1 回潰されるたびに 1 つ先へ進む）
 SQUEEZE_STEPS = 12
+# 色の出だしと進む向き（色相 0〜1、向き）。回ごとに変える。決まり（1 回潰されるたびに 1 段）はどれも同じ。
+# 2,000 個のころは 11 回前後潰された玉が多いので、出だしの色が違えば、最後の画面の色合いも違って見える
+SQUEEZE_LOOKS = [(0.58, 1), (0.0, 1), (0.33, -1), (0.83, 1), (0.12, -1)]
+# 回ごとに変える、アームの形（本数の半分, 弧の半径, 弧の長さ（ラジアン）, 回る速さの倍率, 円が割れる個数）。
+# 先頭が、2026-12-02 までの形。どの形も、全部のアームが働き、長さが目標に入ることを確かめてある
+# （本数を変えずに巻きをゆるくした形は 1,000 個まで 70 秒かかり、きつく巻いた 4 本は出だしが不安定で、不採用）
+GEAR_SHAPES = [dict(pairs=1, rho=150.0, span=3.6, slow=1.0, cap=1000),      # 元の形
+               dict(pairs=1, rho=200.0, span=3.0, slow=0.8, cap=1000),      # 大きなアーム（円の端近くまで届く）
+               dict(pairs=1, rho=115.0, span=3.6, slow=1.4, cap=1000)]      # 小さなアームが速く回る
+GEAR2_SHAPES = [dict(pairs=2, rho=135.0, span=3.6, slow=0.5, cap=2000),     # 元の形（4 本）
+                dict(pairs=3, rho=110.0, span=3.6, slow=0.3, cap=3000),     # 6 本。3,000 個まで
+                dict(pairs=2, rho=185.0, span=2.6, slow=0.5, cap=2000)]     # 4 本。大きく開いたアーム
 
 
-def _squeeze_color(g):
-    return tuple(int(c) for c in hsv(0.58 + g / SQUEEZE_STEPS, 0.85, 1.0))
+def _squeeze_color(g, look=None):
+    h0, step = look or SQUEEZE_LOOKS[0]
+    return tuple(int(c) for c in hsv(h0 + step * g / SQUEEZE_STEPS, 0.85, 1.0))
 
 
-def run_gear(v, rng, pairs=1, rho=150.0, slow=1.0, cap=1000, by_squeezes=True):
+def run_gear(v, rng, pairs=None, rho=150.0, slow=1.0, cap=1000, by_squeezes=True, span=3.6, look=None):
     """円の中心の歯車に、半円のアームが 2 本付いて逆向きに回る。2 本のアームがすれ違うときに
     あいだに挟まれて潰されたボールは 2 個に増える。増えるほど粒が小さくなり、最後は円が割れる。"""
+    if pairs is None:                           # 型「gear」として呼ばれたとき: 回ごとの形と色を選ぶ
+        shape = variants.pick(rng, GEAR_SHAPES)
+        pairs, rho, span, slow, cap = shape["pairs"], shape["rho"], shape["span"], shape["slow"], shape["cap"]
+        look = variants.pick(rng, SQUEEZE_LOOKS, shift=2)      # gear2 と同じ周に同じ色にならないよう、ずらす
     R = 470.0
     C = (CX, CY)
     r0 = 14.0
-    thick, span, n_seg = 9.0, 3.6, 18
+    thick, n_seg = 9.0, 18
     fill = 0.80
     sp = _space(gravity=0.0)
     sp.iterations = 10
@@ -702,12 +723,13 @@ def run_gear(v, rng, pairs=1, rho=150.0, slow=1.0, cap=1000, by_squeezes=True):
     # （時刻で色を決めると、違う色の玉が同時に潰されたとき全部同じ色になってしまう）
     squeezes = {}                               # 回転体ではなく玉の body → 潰された回数
     add((CX + math.cos(a) * 170, CY + math.sin(a) * 170), (-math.sin(a) * 260, math.cos(a) * 260),
-        _squeeze_color(0) if by_squeezes else order[0], 0.4)
+        _squeeze_color(0, look) if by_squeezes else order[0], 0.4)
     rings = []                                  # 増えた瞬間の輪 [x, y, 色, 経過]
     n_steps, dt = _steps(v)
     target_rad = rad
     done_at = full_at = None
     seq, splits = 0, 0
+    arm_use = [0] * len(arms)                   # アームごとの、潰した回数
     marks = []                                  # 10・100・500・1000 個に達した時刻（長さの調整用）
     while True:
         for _ in range(n_steps):
@@ -732,11 +754,13 @@ def run_gear(v, rng, pairs=1, rho=150.0, slow=1.0, cap=1000, by_squeezes=True):
             # 潰された = 逆向きに回る 2 本のアームがボールをはさんで向かい合い、すき間がボールの直径より狭い
             squeezed = np.zeros(len(P), dtype=bool)
             side = np.zeros(len(P), dtype=int)        # どのアームにはさまれたか（弾ける向きに使う）
+            other = np.zeros(len(P), dtype=int)       # その相手のアーム（全部のアームが働いているかの確認用）
             for i_ in range(0, len(arms), 2):
                 for j_ in range(1, len(arms), 2):
                     gap = (dists[i_] - thick) + (dists[j_] - thick)
                     hit = (gap < 2 * rad + GEAR_PINCH) & ((aways[i_] * aways[j_]).sum(axis=1) < -0.4)
                     side[hit & ~squeezed] = i_
+                    other[hit & ~squeezed] = j_
                     squeezed |= hit
             col = order[int(t / 2.4) % len(order)]
             born, limit = 0, max(3, len(balls) // 14)
@@ -749,7 +773,7 @@ def run_gear(v, rng, pairs=1, rho=150.0, slow=1.0, cap=1000, by_squeezes=True):
                 if by_squeezes:
                     g = squeezes.get(body, 0) + 1
                     squeezes[body] = g
-                    col = _squeeze_color(g)
+                    col = _squeeze_color(g, look)
                 # その場で 2 つに割れ、アームのすき間に沿って反対向きに弾け飛ぶ
                 ax_, ay_ = float(aways[side[i]][i][0]), float(aways[side[i]][i][1])
                 tx_, ty_ = -ay_, ax_
@@ -761,6 +785,8 @@ def run_gear(v, rng, pairs=1, rho=150.0, slow=1.0, cap=1000, by_squeezes=True):
                 if by_squeezes:
                     squeezes[balls[-1][0]] = g
                 rings.append([x, y, col, 0.0])
+                arm_use[side[i]] += 1
+                arm_use[other[i]] += 1
                 born += 1
             if born:
                 splits += born
@@ -864,4 +890,5 @@ def run_gear(v, rng, pairs=1, rho=150.0, slow=1.0, cap=1000, by_squeezes=True):
             break
         if v.t > 75:
             break
-    return {"result": f"1 -> {len(balls)} balls ({splits} squeezes)", "marks": marks}
+    return {"result": f"1 -> {len(balls)} balls ({splits} squeezes)", "marks": marks,
+            "fill": {"arms": str(2 * pairs), "cap": f"{cap:,}"}, "arm_use": arm_use}

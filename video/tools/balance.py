@@ -31,7 +31,7 @@ def one(job):
     import registry
     try:
         v = engine.Video("", dry=True)
-        meta = registry.SIMS[name]["run"](v, random.Random(seed)) or {}
+        meta = registry.SIMS[name]["run"](v, engine.Rng(seed)) or {}
         result = str(meta.get("result", ""))
         win = meta.get("winner")
         if win is None:                          # "winner" を返さない型は、結果の文から拾う（かっこの中の条件、なければ色）

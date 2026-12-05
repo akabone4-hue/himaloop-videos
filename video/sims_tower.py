@@ -14,9 +14,10 @@ import math
 import numpy as np
 import pygame
 
+import variants
 from engine import CX, H, W, mix
 
-FLOORS = 10
+FLOORS = 10                    # towers の階の数（towers2 は回ごとに 8 階か 10 階）
 HIT_RATE = 2.0                 # ボール 1 個が 1 秒に床へ当たる回数
 # 条件の組み合わせ（3 倍の塔の個数, 2 倍の塔の個数, 足し算の塔の個数, 床の体力を上の階から）。
 # どれも切りのいい数で、3 つの塔が計算上ほぼ同時（差 1% 以内、右の秒数）に 10 階へ届く。
@@ -62,33 +63,52 @@ def _fmt(n):
     return f"{n:,}"
 
 
-# towers2 用: （2 倍の塔の個数, 「毎秒 N 個ずつ増える」塔の N（最初も N 個）, 増えない塔の個数, 床の体力）。
-# こちらも総当たりで見つけた、ほぼ同時に終わる組。
+# towers2 用: （倍率, 倍々の塔の個数, 「毎秒 N 個ずつ増える」塔の N（最初も N 個）, 増えない塔の個数, 床の体力）。
+# 回ごとに順番に使う（variants.py）。となり同士は、倍率も階の数も数字も違う組にしてある。
+# どれも総当たりで見つけた「計算上ほぼ同時に終わる、切りのいい数の組」で、ばらつきつきの試算で
+# 3 つの塔の勝ちがほぼ 3 等分になることを確かめてある（右の数字。2 倍か 3 倍／毎秒／増えない）。
+# 数字を 1 つ変えるだけで釣り合いが崩れる。変えるなら tools/balance.py で勝ち方を確かめること。
 PRESETS_TIME = [
-    # 90 回の試算で勝ちが 33 / 34 / 23 回（2 倍／毎秒／増えない）に分かれた組。
+    # 2026-12-03 までは、この組だけだった。2 階の体力にとても敏感: 250 だと 2 倍の塔が半分以上勝ち、300 だと毎秒の塔が半分以上勝つ。
     # 「+82・1,520」は釣り合っていたが「中途半端な数字」と言われたので、80・1,500 にして 2 階の体力（270）で釣り合わせた。
-    # 2 階の体力にとても敏感: 250 だと 2 倍の塔が半分以上勝ち、300 だと毎秒の塔が半分以上勝つ。
-    (15, 80, 1500, [100, 270, 500, 800, 1500, 3000, 6000, 15000, 30000, 50000]),
+    (2, 15, 80, 1500, [100, 270, 500, 800, 1500, 3000, 6000, 15000, 30000, 50000]),            # 33 / 37 / 30 %
+    (3, 8, 60, 1000, [100, 300, 800, 2500, 4000, 10000, 15000, 30000]),                        # 33 / 34 / 33 %
+    (2, 20, 120, 2000, [100, 250, 500, 1000, 2000, 4000, 8000, 20000, 40000, 50000]),          # 33 / 34 / 34 %
+    (3, 10, 150, 2500, [100, 250, 800, 2500, 8000, 15000, 50000, 80000]),                      # 32 / 33 / 35 %
+]
+# 塔の色の組。回ごとに変える（数字の組とは別の周期で回るので、組み合わせは 12 通り）
+COLOR_SETS = [
+    COLORS,
+    [("RED", (255, 75, 75)), ("YELLOW", (255, 215, 50)), ("BLUE", (80, 145, 255))],
+    [("ORANGE", (255, 150, 40)), ("PURPLE", (185, 110, 255)), ("GREEN", (60, 225, 115))],
 ]
 
 
 def run_towers2(v, rng):
-    """towers の別バージョン: 階ごとに 2 倍／毎秒決まった数ずつ増える／最初から大勢で増えない。"""
-    a2, per_sec, big, hp_list = rng.choice(PRESETS_TIME)
-    return run_towers(v, rng, setup=([("x", 2, a2), ("s", per_sec, per_sec), ("=", 0, big)], hp_list), luck=0.02)
+    """towers の別バージョン: 階ごとに 2 倍（か 3 倍）／毎秒決まった数ずつ増える／最初から大勢で増えない。
+    回ごとに、数字の組・階の数・塔の色が変わる。"""
+    mul, a, per_sec, big, hp_list = variants.pick(rng, PRESETS_TIME)
+    rng.choice((0,))                           # 以前は組をくじで選んでいた。同じだけ乱数を進めておく
+    meta = run_towers(v, rng, setup=([("x", mul, a), ("s", per_sec, per_sec), ("=", 0, big)], hp_list), luck=0.02,
+                      colors=variants.pick(rng, COLOR_SETS))
+    meta["fill"] = {"mul": str(mul), "per": _fmt(per_sec), "big": _fmt(big), "floors": str(len(hp_list))}
+    return meta
 
 
-def run_towers(v, rng, setup=None, luck=0.0):
+def run_towers(v, rng, setup=None, luck=0.0, colors=None):
     """luck: 塔ごとの当たりやすさのばらつき（0.02 なら ±2%）。個数が多い塔は当たり数のばらつきが小さく、
     計算上わずかに遅いだけで毎回負けてしまうので、その差を埋めるために towers2 で使っている。"""
     nrng = np.random.default_rng(rng.randrange(1 << 30))
     if setup is None:
-        a3, a2, ad, hp_list = rng.choice(PRESETS)
+        a3, a2, ad, hp_list = variants.pick(rng, PRESETS)      # 回ごとに順番に使う（続けて同じ数字にならない）
+        colors = colors or variants.pick(rng, COLOR_SETS, shift=1)
         specs = [("x", 3, a3), ("x", 2, a2), ("+", ad, ad)]
     else:
         specs, hp_list = setup
     specs = list(specs)
     rng.shuffle(specs)
+    colors = colors or COLORS
+    FLOORS = len(hp_list)                         # 階の数は、体力の一覧の長さで決まる
 
     def _hp(k):
         return float(hp_list[k])
@@ -100,7 +120,7 @@ def run_towers(v, rng, setup=None, luck=0.0):
                  "=": "never grows"}[kind]
         x0 = CX - (3 * TW + 2 * GAP) / 2 + i * (TW + GAP)
         towers.append({"rule": rule, "start": start, "n": float(start), "floor": 0, "hp": _hp(0), "label": label,
-                       "x0": x0, "name": COLORS[i][0], "col": COLORS[i][1], "done": None, "flash": 0.0,
+                       "x0": x0, "name": colors[i][0], "col": colors[i][1], "done": None, "flash": 0.0,
                        "P": np.zeros((0, 2)), "V": np.zeros((0, 2)), "tick": -9.0,
                        "luck": rng.uniform(1 - luck, 1 + luck)})
     fh = (BOTTOM - TOP) / FLOORS
@@ -250,7 +270,8 @@ def run_cannons(v, rng):
     """3 本のレーンで、砲台が上の壁を撃つ。1 発で壁の体力が 1 減る。条件はレーンごとに違う:
     1 門だが一定時間ごとに撃つ速さが 2 倍／一定時間ごとに 1 門ずつ増える／最初から何門もあって増えない。"""
     nrng = np.random.default_rng(rng.randrange(1 << 30))
-    H, rate, D, E, n_fixed = rng.choice(CANNON_PRESETS)
+    H, rate, D, E, n_fixed = variants.pick(rng, CANNON_PRESETS)      # 回ごとに順番に使う（続けて同じ数字にならない）
+    COLORS = variants.pick(rng, COLOR_SETS, shift=2)                 # レーンの色も回ごとに変える
     kinds = ["double", "add", "fixed"]
     rng.shuffle(kinds)
     cols, rows = 15, 24
