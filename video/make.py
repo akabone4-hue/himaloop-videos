@@ -21,11 +21,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import engine          # noqa: E402
 import registry        # noqa: E402
+import variants        # noqa: E402
 
 
 def measure(spec, seed):
     v = engine.Video("", dry=True)
-    spec["run"](v, random.Random(seed))
+    spec["run"](v, engine.Rng(seed))
     return v.finish()
 
 
@@ -34,6 +35,9 @@ def find_seed(spec, start_seed, tries=60):
     best = None
     for i in range(tries):
         seed = start_seed + i
+        # 回ごとに形や条件が変わる型は、探している途中で別の回の組に変わらないようにする（variants.py）
+        if spec.get("variants") and variants.cycle_of(seed) != variants.cycle_of(start_seed):
+            continue
         d = measure(spec, seed)
         if lo <= d <= hi:
             return seed, d
@@ -50,7 +54,7 @@ def make_one(name, seed, out_dir, preview=False):
     os.makedirs(out_dir, exist_ok=True)
     base = os.path.join(out_dir, f"{name}_{seed}")
     v = engine.Video(base + ".mp4", fps=30 if preview else 60, preview=preview)
-    meta = spec["run"](v, random.Random(seed)) or {}
+    meta = spec["run"](v, engine.Rng(seed)) or {}
     duration = v.finish()
     with open(base + ".txt", "w", encoding="utf-8") as f:
         f.write(registry.post_text(name, meta, duration, seed))

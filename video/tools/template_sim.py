@@ -21,7 +21,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import numpy as np                                             # noqa: E402
 
-from engine import CX, CY, Particles, Video, mix, penta        # noqa: E402
+from engine import CX, CY, Particles, Rng, Video, mix, penta        # noqa: E402
 
 # 【条件を変える】全員同じ条件にしない。数字は丸く（有効数字 3 桁まで）。
 # 【試算でそろえる】ここの数字を変えたら tools/balance.py で勝ち方の内訳を見直す。
@@ -108,12 +108,12 @@ if __name__ == "__main__":
     if len(sys.argv) >= 3 and sys.argv[1] == "--preview":
         os.makedirs(sys.argv[2], exist_ok=True)
         vid = Video(os.path.join(sys.argv[2], "template_1.mp4"), fps=30, preview=True)
-        print(run_template(vid, random.Random(1)), round(vid.finish(), 1), "秒")
+        print(run_template(vid, Rng(1)), round(vid.finish(), 1), "秒")
     else:
         wins = {}
         for seed in range(1, 9):
             vid = Video("", dry=True)
-            meta = run_template(vid, random.Random(seed))
+            meta = run_template(vid, Rng(seed))
             wins[meta["winner"]] = wins.get(meta["winner"], 0) + 1
             print(seed, round(vid.finish(), 1), meta["result"])
         print(wins)

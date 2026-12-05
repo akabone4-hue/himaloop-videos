@@ -17,7 +17,8 @@ import pygame
 import pymunk
 
 from engine import CX, CY, mix, penta
-from sims_pack import _ball, _ring, _space, _squeeze_color, _steps
+import variants
+from sims_pack import SQUEEZE_LOOKS, _ball, _ring, _space, _squeeze_color, _steps
 
 GREY_DARK, GREY = (95, 95, 100), (150, 150, 156)
 # beams: 下の数字は試算で決めた（20 回のうち 17 回が 22〜40 秒、中央 28.7 秒）。変えたら tools/balance.py beams で見直す
@@ -87,17 +88,20 @@ def _remember(balls, memo):
         memo[item[0]] = (vx / d, vy / d)
 
 
-def _run(v, rng, mech, caption, cap=320, br=10.0, bottom=CY + 580):
+def _run(v, rng, mech, caption, cap=320, br=10.0, bottom=CY + 580, look_shift=0):
     sp = _space(gravity=0.0)
     sp.iterations = 12
     m = mech(sp, rng, br)
     rng.random()                               # 以前は色に使っていた乱数。動きを変えないよう、同じ回数だけ引く
     squeezes = {}                              # 玉の body → 増えた回数（色はこれだけで決まる。QUALITY.md の決まり 15）
 
+    # 色の出だしは回ごとに変える（動きは変わらない）。型ごとにずらして、同じ周に同じ色が並ばないようにする
+    look = variants.pick(rng, SQUEEZE_LOOKS, shift=look_shift)
+
     def colour(body=None):
         rng.uniform(-0.02, 0.02)               # 同上
         g = squeezes.get(body, 0) + 1 if body is not None else 0
-        return g, _squeeze_color(g)
+        return g, _squeeze_color(g, look)
 
     balls = []                                 # [body, shape, 色, 次に増えてよい時刻]
     a0 = rng.uniform(0, math.tau)
@@ -394,7 +398,7 @@ def _mech_cam(sp, rng, br):
 
 
 def run_cam(v, rng):
-    return _run(v, rng, _mech_cam, "Pinched = x2", cap=320, bottom=CY + 620)
+    return _run(v, rng, _mech_cam, "Pinched = x2", cap=320, bottom=CY + 620, look_shift=2)
 
 
 # ------------------------------------------------------------------ survive: 潰されたらライフが減る生き残り戦
@@ -627,7 +631,7 @@ def _mech_hexarms(sp, rng, br):
 
 
 def run_hexarms(v, rng):
-    return _run(v, rng, _mech_hexarms, "Squeezed = x2", bottom=CY + 640)
+    return _run(v, rng, _mech_hexarms, "Squeezed = x2", bottom=CY + 640, look_shift=1)
 
 
 # ------------------------------------------------------------------ beams: 緑の光線で 2 倍、赤の光線で消える
@@ -716,7 +720,7 @@ def _mech_beams(sp, rng, br):
 
 
 def run_beams(v, rng):
-    meta = _run(v, rng, _mech_beams, "GREEN = x2   RED = gone", cap=300, bottom=CY + 640)
+    meta = _run(v, rng, _mech_beams, "GREEN = x2   RED = gone", cap=300, bottom=CY + 640, look_shift=4)
     if meta.get("spared") and v.dry:
         v.frames = int(99 * v.fps)              # 最後の 1 個が赤に触れた（消えないのは決まりに反する）。このシードは使わない
     return meta

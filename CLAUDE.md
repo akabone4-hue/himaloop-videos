@@ -26,6 +26,7 @@ python video/make.py 型 --seed 1               本番
 python video/tools/balance.py 型 --seeds 1-64  絵なしで回して、長さと勝ち方のかたよりを見る
 python video/tools/review.py 動画.mp4          機械で点検し、コマの一覧画像を作る
 python video/tools/smoke.py --golden           直したあと: 落ちないか、順番待ちの動画が変わっていないか
+python video/tools/upcoming.py 30             これから出る回の一覧（日付・型・シード）。見本はこのシードで作る
 ```
 
 新しい型は `video/tools/template_sim.py`（そのまま動く骨組み）を写して始める。本番の書き出しのあとは、点検結果が自動で出る。

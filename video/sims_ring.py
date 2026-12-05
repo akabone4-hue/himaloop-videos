@@ -3,18 +3,38 @@
 import math
 
 import numpy as np
+import pygame
 
 import melodies
+import variants
 from engine import ARP_PAT, ARP_PROG, CX, CY, H, W, Particles, hsv, mix, penta, wrap_angle
 
 
 # ============================================================ 1. バウンドするたび大きくなる
+# grow の入れ物の形。回ごとに順番に使う（variants.py）: (辺の数。0 は円, 中心から壁までの距離, 題名に入れる呼び名, 日本語の呼び名)
+# 多角形は、横幅が画面に収まる大きさにしてある
+# （三角形は、画面に収めると玉が小さくなりすぎるので入れていない）
+GROW_SHAPES = [(0, 470.0, "circle", "円"), (6, 425.0, "hexagon", "六角形"), (4, 440.0, "square", "四角"),
+               (5, 420.0, "pentagon", "五角形")]
+
+
 def run_grow(v, rng):
-    song = rng.choice(melodies.ALL)
+    """玉が壁に当たるたびに大きくなり、曲が 1 音進む。入れ物いっぱいになったら終わり。
+    回ごとに、入れ物の形（円・六角形・四角・五角形）と曲が変わる。"""
+    sides, R, shape_en, shape_ja = variants.pick(rng, GROW_SHAPES)
+    song = variants.pick(rng, melodies.ALL, shift=1)
+    rng.choice(melodies.ALL)                       # 以前は曲をくじで選んでいた。同じだけ乱数を進めておく
     notes = melodies.pitches(song)
-    R = 470.0
+    # 壁の向き（外向き）。多角形は底が平らになる向きに置く。円は、玉のいる向きがそのまま壁の向き
+    normals = [(math.cos(math.pi / 2 + math.tau * i / sides), math.sin(math.pi / 2 + math.tau * i / sides))
+               for i in range(sides)]
+    r_out = R / math.cos(math.pi / sides) if sides else R          # 多角形の角までの距離
+    # 辺の数が奇数の形は上にとがるので、絵の中心を少し下げる（上下の余白をそろえる）
+    cy = CY + (r_out - R) / 2 if sides % 2 else CY
+    corners = [(CX + math.cos(math.pi / 2 + math.tau * (i + 0.5) / sides) * r_out,
+                cy + math.sin(math.pi / 2 + math.tau * (i + 0.5) / sides) * r_out) for i in range(sides)]
     r = 24.0
-    x, y = CX + rng.uniform(-150, 150), CY - rng.uniform(80, 220)
+    x, y = CX + rng.uniform(-150, 150), cy - rng.uniform(80, 220)
     vx, vy = rng.choice([-1, 1]) * rng.uniform(260, 420), rng.uniform(-100, 100)
     g = 1500.0
     hue0 = rng.random()
@@ -29,10 +49,16 @@ def run_grow(v, rng):
                 vy += g * v.dt
                 x += vx * v.dt
                 y += vy * v.dt
-                dx, dy = x - CX, y - CY
-                d = math.hypot(dx, dy) or 1e-6
-                if d + r > R:
-                    nx, ny = dx / d, dy / d
+                dx, dy = x - CX, y - cy
+                if sides:
+                    walls = normals
+                else:
+                    d = math.hypot(dx, dy) or 1e-6
+                    walls = [(dx / d, dy / d)]
+                for nx, ny in walls:
+                    over = dx * nx + dy * ny + r - R          # 壁からはみ出した長さ
+                    if over <= 0:
+                        continue
                     vn = vx * nx + vy * ny
                     if vn > 0:
                         vx -= 2 * vn * nx
@@ -47,14 +73,17 @@ def run_grow(v, rng):
                                         channel="b", min_gap=0.055):
                             bounces += 1
                             col = hsv(hue0 + bounces * 0.031, 0.85, 1.0)
-                            pts.append((CX + nx * R, CY + ny * R, col))
-                            parts.burst(rng, (CX + nx * R, CY + ny * R), col, n=10, speed=360)
+                            hit = (x + nx * (r - over), y + ny * (r - over))     # 壁の上の、当たった点
+                            pts.append((hit[0], hit[1], col))
+                            parts.burst(rng, hit, col, n=10, speed=360)
                             flash = 1.0
                             r += 2.6 + r * 0.026
-                    d = min(d, R - r) if R - r > 0 else 0.0
-                    x, y = CX + nx * max(R - r, 0), CY + ny * max(R - r, 0)
+                            over = dx * nx + dy * ny + r - R
+                    x, y = x - nx * over, y - ny * over
+                    dx, dy = x - CX, y - cy
                 if r >= R - 3:
                     r = R - 3
+                    x, y = CX, cy
                     done_at = v.t
                     v.audio.note(v.t, notes[0] - 12, 0.9, "piano")
                     v.audio.note(v.t, notes[0], 0.7, "piano")
@@ -69,19 +98,128 @@ def run_grow(v, rng):
                 v.line(mix((0, 0, 0), pc, 0.75), (px, py), (x, y))
             v.circle(col, (x, y), r, outline=(255, 255, 255))
             ring = mix((235, 235, 235), col, flash)
-            v.circle(ring, (CX, CY), R + 6 + int(6 * flash), width=6 + int(6 * flash))
+            wide = 6 + int(6 * flash)
+            if sides:
+                k = (r_out + wide / 2 + 3) / r_out                # 線の内側が、壁の位置に来るように少し外へ
+                frame = [(CX + (px - CX) * k, cy + (py - cy) * k) for px, py in corners]
+                pygame.draw.lines(v.surf, ring, True, frame, wide)
+                for px, py in frame:                              # 角を丸くつなぐ
+                    v.circle(ring, (px, py), wide / 2)
+            else:
+                v.circle(ring, (CX, cy), R + 6 + int(6 * flash), width=wide)
             parts.draw(v)
             v.text("Ball gets bigger", 96, (CX, 215))
             v.text("every bounce", 96, (CX, 300))
-            v.text(f"{bounces}", 150, (CX, CY + R + 150), color=col)
+            v.text(f"{bounces}", 150, (CX, CY + 470 + 150), color=col)
             if done_at is not None:
-                v.text("FULL!", 190, (CX, CY), color=(255, 255, 255), outline=6)
+                v.text("FULL!", 190, (CX, cy), color=(255, 255, 255), outline=6)
         v.end(glow=0.55)
         if done_at is not None and v.t - done_at > 1.6:
             break
         if v.t > 75:
             break
-    return {"song": song, "result": f"{bounces} bounces"}
+    return {"song": song, "result": f"{bounces} bounces", "fill": {"shape": shape_en, "shapej": shape_ja}}
+
+
+# ============================================================ 1b. 大きくなりすぎる前に、すき間から抜けられるか（試作）
+# 数字は試算で決めた（12/05）。投稿と同じ手順（長さが 20〜40 秒に合うシードを探す）で 100 回選ぶと、
+# すき間 180 で「抜ける」が 48 回。170 だと 32%、190 だと 57%、200 だと 60%。早く抜けてしまう回は、長さが合わないので選ばれない
+ESCAPE_GAP = 180.0             # すき間の幅（円周に沿った長さ）。玉の直径がこれを超えたら、もう抜けられない
+ESCAPE_SPIN = 0.9              # すき間が回る速さ（ラジアン/秒）
+ESCAPE_GROW = (0.8, 0.012)     # 1 回跳ねるごとに、半径が「0.8 + 半径の 1.2%」だけ大きくなる
+
+
+def run_escape(v, rng):
+    """試作（2026-12-05）。玉は跳ねるたびに大きくなる。輪には回るすき間が 1 つあり、
+    玉がすき間より大きくなる前に抜けられるか。抜けたら ESCAPED、大きくなりすぎたら TOO BIG。"""
+    song = variants.pick(rng, melodies.ALL, shift=3)
+    notes = melodies.pitches(song)
+    R = 470.0
+    gap_a = rng.uniform(0, math.tau)
+    spin = rng.choice([-1, 1]) * ESCAPE_SPIN
+    r = 20.0
+    x, y = CX + rng.uniform(-150, 150), CY - rng.uniform(80, 220)
+    vx, vy = rng.choice([-1, 1]) * rng.uniform(260, 420), rng.uniform(-100, 100)
+    g = 1500.0
+    hue0 = rng.random()
+    bounces = 0
+    parts = Particles()
+    flash = 0.0
+    state, done_at = None, None          # "out" = すき間を抜けた / "big" = 大きくなりすぎた
+    while True:
+        for _ in range(v.sub):
+            gap_a += spin * v.dt
+            vy += g * v.dt
+            x += vx * v.dt
+            y += vy * v.dt
+            dx, dy = x - CX, y - CY
+            d = math.hypot(dx, dy) or 1e-6
+            if state != "out" and d + r > R:
+                nx, ny = dx / d, dy / d
+                off = abs(wrap_angle(math.atan2(dy, dx) - gap_a)) * R       # すき間のまん中からのずれ（円周に沿った長さ）
+                if state is None and off + r <= ESCAPE_GAP / 2:           # 玉がまるごと、すき間に収まっている → 抜ける
+                    state = "out"
+                    v.audio.play(v.t, 90, 0.9, "thud")
+                    for i, m in enumerate((60, 64, 67, 72, 76, 79)):
+                        v.audio.note(v.t + 0.05 * i, m, 0.8, "piano")
+                    parts.burst(rng, (x, y), hsv(hue0 + bounces * 0.031, 0.85, 1.0), n=60, speed=700)
+                    continue
+                vn = vx * nx + vy * ny
+                if vn > 0:
+                    vx -= 2 * vn * nx
+                    vy -= 2 * vn * ny
+                    a = rng.uniform(-0.12, 0.12)
+                    vx, vy = vx * math.cos(a) - vy * math.sin(a), vx * math.sin(a) + vy * math.cos(a)
+                    sp = math.hypot(vx, vy)
+                    want = max(sp, 760.0)
+                    vx, vy = vx / sp * want, vy / sp * want
+                    if state is None and v.audio.note(v.t, notes[bounces % len(notes)], 0.55, "piano",
+                                                      channel="b", min_gap=0.055):
+                        bounces += 1
+                        col = hsv(hue0 + bounces * 0.031, 0.85, 1.0)
+                        parts.burst(rng, (CX + nx * R, CY + ny * R), col, n=10, speed=360)
+                        flash = 1.0
+                        r += ESCAPE_GROW[0] + r * ESCAPE_GROW[1]
+                        if 2 * r > ESCAPE_GAP:                              # すき間より大きくなった
+                            state, done_at = "big", v.t
+                            v.audio.play(v.t, 60, 1.0, "thud")
+                            v.audio.note(v.t, 48, 0.9, "piano")
+                            v.audio.note(v.t, 49, 0.7, "piano")
+                x, y = CX + nx * max(R - r, 0), CY + ny * max(R - r, 0)
+            if state == "out" and done_at is None and d > R + r + 40:
+                done_at = v.t
+            parts.step(v.dt)
+        flash = max(0.0, flash - 4.0 / v.fps)
+
+        if not v.dry:
+            col = hsv(hue0 + bounces * 0.031, 0.85, 1.0)
+            v.begin(fade=0.90)
+            v.circle(mix((0, 0, 0), col, 0.55), (x, y), r, target=v.trail)
+            v.circle(col, (x, y), r, outline=(255, 255, 255))
+            ring = (255, 70, 70) if state == "big" else mix((235, 235, 235), col, flash)
+            half = ESCAPE_GAP / 2 / R
+            v.arc_band(ring, (CX, CY), R, R + 12 + int(6 * flash), gap_a + half, gap_a + math.tau - half)
+            parts.draw(v)
+            v.text("Can it escape", 92, (CX, 215))
+            v.text("before it gets too big?", 78, (CX, 300))
+            # 玉の大きさと、すき間の幅を、同じ物差しで並べて見せる
+            bar_y = CY + R + 120
+            v.text("GAP", 44, (CX - ESCAPE_GAP / 2 - 70, bar_y), color=(215, 220, 232), outline=3)
+            pygame.draw.rect(v.surf, (235, 235, 235), (int(CX - ESCAPE_GAP / 2), int(bar_y - 14), int(ESCAPE_GAP), 28), 4, border_radius=6)
+            v.text("BALL", 44, (CX - ESCAPE_GAP / 2 - 70, bar_y + 60), color=col, outline=3)
+            pygame.draw.rect(v.surf, col, (int(CX - ESCAPE_GAP / 2), int(bar_y + 46), int(min(2 * r, ESCAPE_GAP)), 28), border_radius=6)
+            if state == "out":
+                v.text("ESCAPED!", 170, (CX, CY), color=(255, 255, 255), outline=6)
+            elif state == "big":
+                v.text("TOO BIG!", 170, (CX, CY), color=(255, 90, 90), outline=6)
+        v.end(glow=0.55)
+        if done_at is not None and v.t - done_at > (1.6 if state == "out" else 2.2):
+            break
+        if v.t > 75:
+            break
+    won = state == "out"
+    return {"song": song, "result": f"{'ESCAPED' if won else 'TOO BIG'} after {bounces} bounces",
+            "winner": "escaped" if won else "too big"}
 
 
 # ============================================================ 2. 回転するリングから脱出
