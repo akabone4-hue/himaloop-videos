@@ -42,6 +42,8 @@
      返事が来るまでの投稿は今までどおりの動画が出る。
      **この引継ぎ（`HANDOVER.md`）だけは `main` にも入れてある。** コードと、`video/` の中の記録（`FEEDBACK.md`・`IDEAS.md`・`QUALITY.md`・`README.md` の 12/05 の追記）は枝にある。
      続きをするときは、まず `git fetch origin claude/tender-goldberg-3v8zpj && git merge FETCH_HEAD` で枝の中身を取り込む。
+   - 枝のコードは、GitHub 側の機械でも全型の点検（`check.yml` を枝で手動実行）が成功している（12/05）。
+     これから出る回のシードは `python video/tools/upcoming.py 30` で分かる（見本はそのシードで作る）。
    - **合格と言われたらやること:** ① `python video/tools/smoke.py --golden` で、変わるのが意図した型だけかを確かめる
      ② `--update` で `golden.json` を書き直す ③ `main` に入れる（`git push origin HEAD:main`）④ `FEEDBACK.md` の 12/05 の表に評価を書く。
      入れた時点から、`towers`（次は 12/06 夜）なども新しい仕組みで出る。
