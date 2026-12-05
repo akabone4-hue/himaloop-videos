@@ -111,6 +111,10 @@ SIMS = {
         "run": sims_squeeze.run_survive2, "length": (24, 42), "ja": "大きさとライフの違う生き残り戦（小 3・中 4・大 15）",
         "titles": ["小さくて弱いか、大きくて強いか。生き残るのは？", "Small with 3 lives or big with 15 - who survives?"],
     },
+    "escape": {       # 試作（2026-12-05）。まだ見てもらっていない。投稿の順番には入れない
+        "run": sims_ring.run_escape, "length": (20, 40), "ja": "試作: 跳ねるたびに大きくなる玉が、大きくなりすぎる前にすき間から抜けられるか",
+        "titles": ["大きくなりすぎる前に抜けられるか", "Can it escape before it gets too big?"],
+    },
     "gear2": {
         "run": sims_pack.run_gear2, "length": (22, 40), "variants": True, "ja": "歯車の別バージョン（アーム 4 本か 6 本。挟まれて潰されると 2 個に増える。回ごとに形と色が変わる）",
         "titles": ["4本のアームに潰されるたび2倍", "Squeezed = x2 (4 arms)"],
@@ -497,6 +501,17 @@ COPY.update({
                    "ただし大きいほど挟まれやすい。最後に残った1個が勝ち。",
         "ask_en": "Which size did you pick?", "ask_ja": "どの大きさを選んだ？",
         "hash": ["#ballrace", "#survival"], "keys": ["ball race", "survival", "last one standing", "生き残り"],
+    },
+    "escape": {
+        "en": ["Can it escape before it gets too big?", "It grows every bounce - will it fit through the gap?",
+               "Escape or too big?"],
+        "ja": ["大きくなりすぎる前に抜けられるか", "跳ねるたびに大きくなる。すき間を通れる？", "抜けるか、大きくなりすぎるか"],
+        "rule_en": "The ball grows with every bounce. The ring has one gap that keeps turning. "
+                   "If the ball gets wider than the gap before it slips through, it is stuck.",
+        "rule_ja": "ボールは跳ねるたびに大きくなります。輪には回り続けるすき間が1つ。"
+                   "すき間を抜ける前にボールがすき間より大きくなったら、もう出られません。",
+        "ask_en": "Escape or too big - what did you guess?", "ask_ja": "抜ける？大きくなりすぎる？どっちだと思った？",
+        "hash": ["#bouncingball", "#oddlysatisfying"], "keys": ["bouncing ball", "growing ball", "escape", "ボール 脱出"],
     },
     "gear2": {
         "en": ["Squeezed = x2 ({arms} arms)", "1 ball, {arms} arms, {cap} balls", "More arms, more squeezing ({arms} arms)"],

@@ -9,6 +9,7 @@
 """
 
 import math
+import random
 
 import numpy as np
 import pygame
@@ -17,7 +18,7 @@ import pymunk
 
 import variants
 
-from engine import ARP_PAT, ARP_PROG, CX, CY, H, W, Particles, hsv, mix, penta
+from engine import ARP_PAT, ARP_PROG, CX, CY, H, W, Particles, Video, hsv, mix, penta
 
 GLASS_FREE = 0.40        # 砲台に 1 発が補給される間隔（秒）
 GLASS_SPRAY = 0.60       # ねらいのぶれ（ラジアン）。大きいほど外れ弾が増えて、ボールが増えやすい
@@ -662,6 +663,8 @@ SQUEEZE_LOOKS = [(0.58, 1), (0.0, 1), (0.33, -1), (0.83, 1), (0.12, -1)]
 # 回ごとに変える、アームの形（本数の半分, 弧の半径, 弧の長さ（ラジアン）, 回る速さの倍率, 円が割れる個数）。
 # 先頭が、2026-12-02 までの形。どの形も、全部のアームが働き、長さが目標に入ることを確かめてある
 # （本数を変えずに巻きをゆるくした形は 1,000 個まで 70 秒かかり、きつく巻いた 4 本は出だしが不安定で、不採用）
+GEAR_START_TRIES = 16         # 最初の 1 個を置く向きを、何通り試すか
+GEAR_START_RADII = (170, 120, 220)      # 同じく、中心からの距離（先頭が元の値）
 GEAR_SHAPES = [dict(pairs=1, rho=150.0, span=3.6, slow=1.0, cap=1000),      # 元の形
                dict(pairs=1, rho=200.0, span=3.0, slow=0.8, cap=1000),      # 大きなアーム（円の端近くまで届く）
                dict(pairs=1, rho=115.0, span=3.6, slow=1.4, cap=1000)]      # 小さなアームが速く回る
@@ -675,9 +678,10 @@ def _squeeze_color(g, look=None):
     return tuple(int(c) for c in hsv(h0 + step * g / SQUEEZE_STEPS, 0.85, 1.0))
 
 
-def run_gear(v, rng, pairs=None, rho=150.0, slow=1.0, cap=1000, by_squeezes=True, span=3.6, look=None):
+def run_gear(v, rng, pairs=None, rho=150.0, slow=1.0, cap=1000, by_squeezes=True, span=3.6, look=None, _probe=None):
     """円の中心の歯車に、半円のアームが 2 本付いて逆向きに回る。2 本のアームがすれ違うときに
     あいだに挟まれて潰されたボールは 2 個に増える。増えるほど粒が小さくなり、最後は円が割れる。"""
+    state0 = rng.getstate()                     # 出だしを試し直すときに、乱数をここへ戻す
     if pairs is None:                           # 型「gear」として呼ばれたとき: 回ごとの形と色を選ぶ
         shape = variants.pick(rng, GEAR_SHAPES)
         pairs, rho, span, slow, cap = shape["pairs"], shape["rho"], shape["span"], shape["slow"], shape["cap"]
@@ -719,10 +723,35 @@ def run_gear(v, rng, pairs=None, rho=150.0, slow=1.0, cap=1000, by_squeezes=True
         balls.append([b, c, col, t_next])
 
     a = rng.uniform(0, math.tau)
+    # 出だしを早くする: 最初の 1 個を置く場所（向き 16 通り × 中心からの距離 3 通り）を絵なしで 3 秒まで試し、
+    # 最初に挟まれるのが 0.6 秒以降でいちばん早い場所を選ぶ。こうしないと、最初の出来事まで 4 秒近くかかる回がある
+    # （QUALITY.md §3「最初の音」。0.6 秒より早いと、玉が見える前に割れてしまう）
+    if _probe is None:
+        best = (99.0, (0, 0))
+        for k_ in range(GEAR_START_TRIES):
+            for j_ in range(len(GEAR_START_RADII)):
+                probe_rng = random.Random()
+                probe_rng.setstate(state0)
+                t_first = run_gear(Video("", dry=True), probe_rng, pairs=pairs, rho=rho, slow=slow, cap=cap,
+                                   by_squeezes=by_squeezes, span=span, look=look, _probe=(k_, j_))
+                if 0.6 <= t_first < best[0]:
+                    best = (t_first, (k_, j_))
+        _probe_used = best[1]
+    else:
+        _probe_used = _probe
+    a += _probe_used[0] * math.tau / GEAR_START_TRIES
+    start_r = GEAR_START_RADII[_probe_used[1]]
+    if _probe is not None:
+        # アームに重なる場所からは始めない（アームの下から玉が出てくるように見えてしまう）
+        bx, by = math.cos(a) * start_r, math.sin(a) * start_r
+        for rotor, pts, _a, _b in arms:
+            ca, sa = math.cos(rotor.angle), math.sin(rotor.angle)
+            if min(math.hypot(x_ * ca - y_ * sa - bx, x_ * sa + y_ * ca - by) for x_, y_ in pts) < thick + r0 + 22:
+                return 99.0
     # by_squeezes: 色は「その玉が何回潰されたか」で決まる。違う色の玉が一緒に潰されても、それぞれ 1 つ先の色になる
     # （時刻で色を決めると、違う色の玉が同時に潰されたとき全部同じ色になってしまう）
     squeezes = {}                               # 回転体ではなく玉の body → 潰された回数
-    add((CX + math.cos(a) * 170, CY + math.sin(a) * 170), (-math.sin(a) * 260, math.cos(a) * 260),
+    add((CX + math.cos(a) * start_r, CY + math.sin(a) * start_r), (-math.sin(a) * 260, math.cos(a) * 260),
         _squeeze_color(0, look) if by_squeezes else order[0], 0.4)
     rings = []                                  # 増えた瞬間の輪 [x, y, 色, 経過]
     n_steps, dt = _steps(v)
@@ -730,6 +759,7 @@ def run_gear(v, rng, pairs=None, rho=150.0, slow=1.0, cap=1000, by_squeezes=True
     done_at = full_at = None
     seq, splits = 0, 0
     arm_use = [0] * len(arms)                   # アームごとの、潰した回数
+    first_at = None                             # 最初に挟まれた時刻
     marks = []                                  # 10・100・500・1000 個に達した時刻（長さの調整用）
     while True:
         for _ in range(n_steps):
@@ -789,6 +819,10 @@ def run_gear(v, rng, pairs=None, rho=150.0, slow=1.0, cap=1000, by_squeezes=True
                 arm_use[other[i]] += 1
                 born += 1
             if born:
+                if _probe is not None:          # 試し: 最初に挟まれた時刻だけを返す
+                    return t
+                if first_at is None:
+                    first_at = round(t, 2)
                 splits += born
                 for m_ in (10, 100, 500, 1000, 2000):
                     if len(balls) >= m_ > len(balls) - born:
@@ -888,7 +922,9 @@ def run_gear(v, rng, pairs=None, rho=150.0, slow=1.0, cap=1000, by_squeezes=True
         v.end(glow=0.22)
         if done_at is not None and v.t - done_at > 2.6:
             break
+        if _probe is not None and v.t > 3.0:
+            return 99.0
         if v.t > 75:
             break
-    return {"result": f"1 -> {len(balls)} balls ({splits} squeezes)", "marks": marks,
+    return {"result": f"1 -> {len(balls)} balls ({splits} squeezes)", "marks": marks, "first": first_at,
             "fill": {"arms": str(2 * pairs), "cap": f"{cap:,}"}, "arm_use": arm_use}
