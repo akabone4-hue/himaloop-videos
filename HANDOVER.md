@@ -26,6 +26,8 @@
    - **返事を読む:** `ArtifactData` で、そのページの `verdicts` を `list` する（1 件が 1 本。`verdict` は `ok`・`fix`・`hold`、`note` がメモ）。
      読んだら `video/FEEDBACK.md` に書き写す。
    - **見本を足す:** 手順は `video/QUALITY.md` の「見本を持ち主に見せる」。道具は `video/tools/samples.py`、ページの元は `video/tools/samples_page.html`。
+     **この道具と手順は、いまは作業用の枝 `claude/tender-goldberg-3v8zpj` にだけある**（下の 3 のコードと一緒）。先に枝を取り込む:
+     `git fetch origin claude/tender-goldberg-3v8zpj && git merge FETCH_HEAD`
    - 12/06 の回に入れた 12 本: これから出る 6 本（`gear2 202612150`・`towers2 202612151`・`fillwave 202612160`・`grow 202612161`・`cannons 202612170`・`gear 202612171`）、
      別の組の例 4 本（`gear2 8`・`gear 2`・`towers2 2`・`grow 2`）、試作 2 本（`escape 13`・`escape 21`）。**返事待ち。**
 3. **「回ごとに見た目と条件が変わる」仕組みの見本を送って、返事待ち（12/05。12/06 に確認ページへ並べ直した）。合格と言われたら `main` に入れる。**
