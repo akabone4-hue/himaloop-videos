@@ -19,7 +19,9 @@
 
   --round 2026-12-06   どの回の見本か（省略すると今日。日本時間）
   --tag 文字           札（省略すると、出る日が決まっていれば「12/15 朝に出る」、なければ「別の組の例」）
-  --first 11           並び順の最初の番号（同じ回に、あとから足すとき）
+  --first 11           並び順の最初の番号（同じ回に、あとから足すとき。0 以下にすると先頭に出る）
+  --version 2          直した版を足すとき。記録の名前が「型-シード-v2」になり、前の版と返事を上書きしない。
+                       前の版は、ページの記録に hidden: true を足して隠す。rows/ の "fixed" に「前回の指摘 → 直したところ」を書く
 
 rows/ の "what"（前回との違い・見てほしい点）は、機械では書けない。作った人が書き足してから、ページへ入れる。
 手順の全体は video/QUALITY.md の「見本を持ち主に見せる」。
@@ -78,7 +80,7 @@ def previous_post(kind):
     return p["youtube_url"], f"{when.month}/{when.day}"
 
 
-def build(out, files, round_id, tag, first=1):
+def build(out, files, round_id, tag, first=1, version=1):
     os.makedirs(os.path.join(out, "rows"), exist_ok=True)
     for order, src in enumerate(files, first):
         meta_path = os.path.splitext(src)[0] + ".json"
@@ -89,7 +91,7 @@ def build(out, files, round_id, tag, first=1):
         stem = os.path.splitext(os.path.basename(src))[0]
         kind = meta.get("type") or stem.rsplit("_", 1)[0]
         seed = int(meta.get("seed") or stem.rsplit("_", 1)[1])
-        doc_id = f"{kind}-{seed}"
+        doc_id = f"{kind}-{seed}" + (f"-v{version}" if version > 1 else "")
         light_copy(src, os.path.join(out, doc_id + ".mp4"))
         r = review.review(src)
         _ffmpeg(["-ss", f"{r['duration'] * 0.55:.2f}", "-i", src, "-frames:v", "1", "-vf", "scale=540:960",
@@ -100,7 +102,7 @@ def build(out, files, round_id, tag, first=1):
             "round": round_id, "order": order, "type": kind, "seed": seed,
             "title": meta.get("title_ja") or meta.get("title") or kind,
             "slot": slot, "tag": tag or (f"{slot}に出る" if slot else "別の組の例"),
-            "what": "",
+            "what": "", "fixed": "",
             "secs": round(float(meta.get("duration") or r["duration"]), 1),
             "result": meta.get("result", ""),
             "check": "注意なし" if not r["warn"] else " / ".join(r["warn"]),
@@ -149,12 +151,13 @@ def main():
     ap.add_argument("--round", default=datetime.now(next_post.JST).strftime("%Y-%m-%d"))
     ap.add_argument("--tag", default="")
     ap.add_argument("--first", type=int, default=1)
+    ap.add_argument("--version", type=int, default=1)
     a = ap.parse_args()
     if a.urls:
         return set_urls(a.out, a.urls)
     if not a.files:
         ap.error("動画を 1 本以上")
-    build(a.out, a.files, a.round, a.tag, a.first)
+    build(a.out, a.files, a.round, a.tag, a.first, a.version)
     return 0
 
 

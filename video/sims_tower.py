@@ -63,6 +63,14 @@ def _fmt(n):
     return f"{n:,}"
 
 
+def _live(n):
+    """動いている数字（玉の数、残りの体力）は丸めずに全部の桁を出す。
+    丸めると「ちょうど 3 倍」が 1,940 のように崩れて見え、増え方・減り方が読めなくなる（2026-12-06 の指摘）。
+    決まりの文に出す数字（最初から決めてある切りのよい数）は、今までどおり _fmt。"""
+    n = int(math.ceil(n - 1e-6))
+    return _fmt(n) if n >= 10 ** 6 else f"{n:,}"
+
+
 # towers2 用: （倍率, 倍々の塔の個数, 「毎秒 N 個ずつ増える」塔の N（最初も N 個）, 増えない塔の個数, 床の体力）。
 # 回ごとに順番に使う（variants.py）。となり同士は、倍率も階の数も数字も違う組にしてある。
 # どれも総当たりで見つけた「計算上ほぼ同時に終わる、切りのいい数の組」で、ばらつきつきの試算で
@@ -208,7 +216,7 @@ def run_towers(v, rng, setup=None, luck=0.0, colors=None):
                 x0, col = t["x0"], t["col"]
                 dim = mix((5, 7, 13), col, 0.28)
                 cx = x0 + TW / 2
-                v.text(_fmt(t["n"]), 78, (cx, 318), color=col, outline=4)
+                v.text(_live(t["n"]), 78, (cx, 318), color=col, outline=4)
                 v.text(t["label"], 40, (cx, 372), color=(215, 220, 232), outline=3)
                 lvl = min(FLOORS, t["floor"] + 1)
                 v.text(f"FLOOR {lvl}/{FLOORS}" if t["done"] is None else "DONE", 36, (cx, 420), color=mix((5, 7, 13), col, 0.65) if t["done"] is None else col,
@@ -220,7 +228,7 @@ def run_towers(v, rng, setup=None, luck=0.0, colors=None):
                     c = mix(col, (255, 255, 255), t["flash"] / 0.35) if cur else dim
                     pygame.draw.line(v.surf, c, (int(x0) + 4, y), (int(x0) + TW - 4, y), 7 if cur else 3)
                     if cur:
-                        v.text(_fmt(max(0, t["hp"])), 44, (cx, y + 34), color=(255, 255, 255), outline=3)
+                        v.text(_live(max(0, t["hp"])), 44, (cx, y + 34), color=(255, 255, 255), outline=3)
                     else:
                         v.text(_fmt(_hp(k)), 30, (cx, y - 22), color=mix((5, 7, 13), col, 0.5), outline=0)
                 r = 6 if len(t["P"]) < 150 else 5
@@ -384,7 +392,7 @@ def run_cannons(v, rng):
                     pygame.draw.rect(v.surf, brick, (int(x0 + c_ * bw) + 1, int(TOP + r_ * bw) + 1, int(bw) - 2, int(bw) - 2),
                                      border_radius=3)
                 if lane["hp"] > 0:
-                    v.text(_fmt(lane["hp"]), 72, (cx, TOP + 70), outline=5)
+                    v.text(_live(lane["hp"]), 72, (cx, TOP + 70), outline=5)
                 for sx, sy in lane["shots"]:
                     pygame.draw.line(v.surf, mix(col, (255, 255, 255), 0.6), (sx, sy), (sx, sy + 26), 4)
                 for sx, sy, age in lane["sparks"]:

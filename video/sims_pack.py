@@ -663,11 +663,14 @@ SQUEEZE_LOOKS = [(0.58, 1), (0.0, 1), (0.33, -1), (0.83, 1), (0.12, -1)]
 # 回ごとに変える、アームの形（本数の半分, 弧の半径, 弧の長さ（ラジアン）, 回る速さの倍率, 円が割れる個数）。
 # 先頭が、2026-12-02 までの形。どの形も、全部のアームが働き、長さが目標に入ることを確かめてある
 # （本数を変えずに巻きをゆるくした形は 1,000 個まで 70 秒かかり、きつく巻いた 4 本は出だしが不安定で、不採用）
+GEAR_LAST_BURST = 0.08      # settle のとき、上限のあとにこれだけ（上限に対する割合）増えたら「最後のひと増え」と数える
+GEAR_OVER = 1.6             # 同じく、上限の何倍まで増えたら待つのをやめるか
+GEAR_OVER_SECS = 4.0        # 同じく、何秒たったら待つのをやめるか
 GEAR_START_TRIES = 16         # 最初の 1 個を置く向きを、何通り試すか
 GEAR_START_RADII = (170, 120, 220)      # 同じく、中心からの距離（先頭が元の値）
-GEAR_SHAPES = [dict(pairs=1, rho=150.0, span=3.6, slow=1.0, cap=1000),      # 元の形
-               dict(pairs=1, rho=200.0, span=3.0, slow=0.8, cap=1000),      # 大きなアーム（円の端近くまで届く）
-               dict(pairs=1, rho=115.0, span=3.6, slow=1.4, cap=1000)]      # 小さなアームが速く回る
+GEAR_SHAPES = [dict(pairs=1, rho=150.0, span=3.6, slow=1.0, cap=1000, settle=0.15),      # 元の形
+               dict(pairs=1, rho=200.0, span=3.0, slow=0.8, cap=1000, settle=0.15),      # 大きなアーム（円の端近くまで届く）
+               dict(pairs=1, rho=115.0, span=3.6, slow=1.4, cap=1000, settle=0.15)]      # 小さなアームが速く回る
 GEAR2_SHAPES = [dict(pairs=2, rho=135.0, span=3.6, slow=0.5, cap=2000),     # 元の形（4 本）
                 dict(pairs=3, rho=110.0, span=3.6, slow=0.3, cap=3000),     # 6 本。3,000 個まで
                 dict(pairs=2, rho=185.0, span=2.6, slow=0.5, cap=2000)]     # 4 本。大きく開いたアーム
@@ -678,13 +681,15 @@ def _squeeze_color(g, look=None):
     return tuple(int(c) for c in hsv(h0 + step * g / SQUEEZE_STEPS, 0.85, 1.0))
 
 
-def run_gear(v, rng, pairs=None, rho=150.0, slow=1.0, cap=1000, by_squeezes=True, span=3.6, look=None, _probe=None):
+def run_gear(v, rng, pairs=None, rho=150.0, slow=1.0, cap=1000, by_squeezes=True, span=3.6, look=None, settle=None,
+             _probe=None):
     """円の中心の歯車に、半円のアームが 2 本付いて逆向きに回る。2 本のアームがすれ違うときに
     あいだに挟まれて潰されたボールは 2 個に増える。増えるほど粒が小さくなり、最後は円が割れる。"""
     state0 = rng.getstate()                     # 出だしを試し直すときに、乱数をここへ戻す
     if pairs is None:                           # 型「gear」として呼ばれたとき: 回ごとの形と色を選ぶ
         shape = variants.pick(rng, GEAR_SHAPES)
         pairs, rho, span, slow, cap = shape["pairs"], shape["rho"], shape["span"], shape["slow"], shape["cap"]
+        settle = shape.get("settle")
         look = variants.pick(rng, SQUEEZE_LOOKS, shift=2)      # gear2 と同じ周に同じ色にならないよう、ずらす
     R = 470.0
     C = (CX, CY)
@@ -757,6 +762,7 @@ def run_gear(v, rng, pairs=None, rho=150.0, slow=1.0, cap=1000, by_squeezes=True
     n_steps, dt = _steps(v)
     target_rad = rad
     done_at = full_at = None
+    cap_at = last_born = calm_n = None          # 上限に届いた時刻、最後に増えた時刻、落ち着いたときの個数（settle 用）
     seq, splits = 0, 0
     arm_use = [0] * len(arms)                   # アームごとの、潰した回数
     first_at = None                             # 最初に挟まれた時刻
@@ -830,8 +836,22 @@ def run_gear(v, rng, pairs=None, rho=150.0, slow=1.0, cap=1000, by_squeezes=True
                 if v.audio.note(t, ARP_PROG[(seq // 8) % 4][ARP_PAT[seq % 8]], 0.36, "marimba", channel="s", min_gap=0.07):
                     seq += 1
                 target_rad = min(r0, (R - 6) * math.sqrt(fill / len(balls)))
+                last_born = t
                 if len(balls) >= cap:
-                    full_at = t
+                    if settle is None:
+                        full_at = t
+                    elif cap_at is None:
+                        cap_at = t
+            # settle: 上限に届いても増やし続け、次に大きく挟まれて増え終わった直後（settle 秒増えなかった時）に円を割る。
+            # 上限に届いた瞬間に増えるのを止めると、次のかたまりがアームに抱え込まれたまま、増えずに円が割れていた
+            # （2026-12-06 の指摘「最後の増殖目前で終了するのが惜しい。増殖がほぼ終わったら終了して欲しい」）。
+            if cap_at is not None and t - last_born >= settle:
+                if calm_n is None:
+                    calm_n = len(balls)                 # 上限に届いたときの増え方が収まった時点の個数
+                elif len(balls) >= calm_n + cap * GEAR_LAST_BURST and t - cap_at >= 1.0:
+                    full_at = t - 1.21                  # 予告の点滅はもう済んでいるので、すぐ割る
+            if cap_at is not None and full_at is None and (len(balls) >= cap * GEAR_OVER or t - cap_at > GEAR_OVER_SECS):
+                full_at = t - 1.21
         # ---- 粒をなめらかに小さくする
         if rad > target_rad + 0.01:
             rad = max(target_rad, rad - 0.03 * (60 / v.fps) * max(1.0, (rad - target_rad) * 2))
@@ -887,7 +907,8 @@ def run_gear(v, rng, pairs=None, rho=150.0, slow=1.0, cap=1000, by_squeezes=True
                 k = age / 0.5
                 v.circle(mix(mix(col, (255, 255, 255), 0.6), (0, 0, 0), k), (x, y), rad + 4 + 70 * k, width=3)
             if done_at is None:
-                flash = 0.0 if full_at is None else min(1.0, (t - full_at) / 1.2)
+                warn_at = cap_at if cap_at is not None else full_at
+                flash = 0.0 if warn_at is None else min(1.0, (t - warn_at) / 1.2)
                 ring_col = mix((245, 245, 245), (255, 80, 80), flash * (0.5 + 0.5 * math.sin(t * 40)))
                 pygame.draw.circle(v.surf, ring_col, (int(CX), int(CY)), int(R), 4)
                 pygame.gfxdraw.aacircle(v.surf, int(CX), int(CY), int(R), ring_col)

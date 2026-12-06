@@ -58,6 +58,7 @@ h1 { font-family: var(--head); font-weight: 700; font-size: 1.35rem; line-height
 video { display: block; width: min(100%, calc(70vh * 9 / 16)); aspect-ratio: 9 / 16; margin-inline: auto; background: #000; border-radius: 10px; }
 .novideo { color: var(--muted); border: 1px dashed var(--line); border-radius: 10px; padding: 1.5rem 1rem; text-align: center; }
 .what { margin: 0; }
+.what.fixed { border-left: 3px solid var(--hold); padding-left: .7rem; }
 .what b { display: block; font-size: .78rem; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
 .facts { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: .15rem .9rem; font-size: .86rem; }
 .facts dt { color: var(--muted); } .facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
@@ -146,6 +147,7 @@ textarea::placeholder { color: var(--muted); }
       c.appendChild(video);
     } else c.appendChild(el("div", "novideo", "動画を準備しています"));
 
+    if (s.fixed) { var fx = el("p", "what fixed"); fx.appendChild(el("b", "", "前回の指摘と、直したところ")); fx.appendChild(document.createTextNode(str(s.fixed))); c.appendChild(fx); }
     if (s.what) { var w = el("p", "what"); w.appendChild(el("b", "", "前回との違い・見てほしい点")); w.appendChild(document.createTextNode(str(s.what))); c.appendChild(w); }
 
     var dl = el("dl", "facts");
