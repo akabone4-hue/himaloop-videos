@@ -1,4 +1,8 @@
 {
+ "arms 202612141": [
+  27.48,
+  "seed 202612141: 1 -> 320 balls"
+ ],
  "battle 202612091": [
   26.65,
   "seed 202612092: CYAN wins"
@@ -6,10 +10,6 @@
  "beams 202612131": [
   29.42,
   "seed 202612131: 1 -> 300 balls"
- ],
- "blackhole 202612051": [
-  35.77,
-  "seed 202612052: YELLOW wins"
  ],
  "bomb 202612070": [
   29.1,
@@ -27,37 +27,41 @@
   26.73,
   "seed 202612072: 1 -> 320 balls"
  ],
- "cannons 202612040": [
-  41.2,
-  "seed 202612040: PINK (x2 speed / 8s) wins at 37.6s; wall 1200, 4 shots/s per cannon"
+ "cannons 202612170": [
+  35.83,
+  "seed 202612170: LIME (12 cannons) wins at 31.8s; wall 1200, 3 shots/s per cannon"
  ],
  "colorwar 202612090": [
   38.2,
   "seed 202612090: RED (1 ball, x2 every 8.5s) wins with 28%"
  ],
- "gear 202612041": [
-  29.9,
-  "seed 202612041: 1 -> 1018 balls (1017 squeezes)"
+ "fillwave 202612160": [
+  36.67,
+  "seed 202612160: circle: 1 -> 1068 balls, then the wave"
  ],
- "gear2 202612021": [
-  26.47,
-  "seed 202612021: 1 -> 2001 balls (2000 squeezes)"
+ "gear 202612171": [
+  29.85,
+  "seed 202612171: 1 -> 1016 balls (1015 squeezes)"
+ ],
+ "gear2 202612150": [
+  24.37,
+  "seed 202612150: 1 -> 2013 balls (2012 squeezes)"
  ],
  "glass 202612111": [
   38.92,
   "seed 202612111: glass broke at 36.1s after 199 hits, 404 shots"
  ],
- "grow 202612031": [
-  29.42,
-  "seed 202612031: 60 bounces"
+ "grow 202612161": [
+  32.3,
+  "seed 202612161: 60 bounces"
  ],
  "hammer 202612081": [
   32.07,
   "seed 202612081: 1 -> 320 balls"
  ],
- "merge 202612050": [
-  29.77,
-  "seed 202612050: 282 balls dropped, reached 1024"
+ "merge 202612180": [
+  36.32,
+  "seed 202612180: 359 balls dropped, reached 1024"
  ],
  "multiply 202612101": [
   38.07,
@@ -71,10 +75,6 @@
   34.07,
   "seed 202612130: 1 -> 2048 rays"
  ],
- "rings 202612060": [
-  38.37,
-  "seed 202612060: escaped in 36.4s"
- ],
  "rps2 202612140": [
   39.32,
   "seed 202612145: LEAF wins (102 of 102)"
@@ -83,9 +83,9 @@
   39.48,
   "seed 202612061: LIME (5 x3 per floor) wins at 35.5s; 300 +300 per floor, 20 x2 per floor, 5 x3 p"
  ],
- "towers2 202612030": [
-  38.52,
-  "seed 202612030: LIME (1,500 never grows) wins at 34.9s; 15 x2 per floor, 80 +80 per second, 1,50"
+ "towers2 202612151": [
+  38.48,
+  "seed 202612151: PINK (80 +80 per second) wins at 35.3s; 1,500 never grows, 80 +80 per second, 15"
  ],
  "walls 202612120": [
   41.78,

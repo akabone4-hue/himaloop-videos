@@ -17,14 +17,17 @@ from datetime import date, datetime, timedelta, timezone
 HERE = os.path.dirname(os.path.abspath(__file__))
 QUEUE = os.path.join(HERE, "post_queue.txt")
 # 自動投稿で回す型。確認が済んだものだけを入れる。
-# 入れていないもの: fill（参考動画なしで保留）、marble・faces・chime（3D。自動投稿に入れるかは検討中）
+# 入れていないもの: plinko（試しの 1 本が伸びなかった）、fill（参考動画なしで保留）、marble・faces・chime（3D。自動投稿に入れるかは検討中）
 # 並びは 2026-12-02 に、それまでの再生数の多い順に直した（持ち主の指示）。似た型が続かないようにしてある。
 # 並べ直したら、下の ROTATION_START も「この並びの先頭を出す枠」に合わせる。
-ROTATION = ["gear2", "towers2", "grow", "cannons", "gear", "merge", "blackhole", "rings", "towers", "bomb",
+# 2026-12-06 に `fillwave` を足した（試しの 1 本が 8,101 回・視聴率 101%。持ち主の指示）。再生数の順で 3 番目に入れ、
+# その先の型が 1 枠ずつずれないように、ROTATION_START も 1 枠前へ動かした（12/14 夜までの予定は変わらない。fillwave の最初は 12/16 朝）。
+ROTATION = ["gear2", "towers2", "fillwave", "grow", "cannons", "gear", "merge", "blackhole", "rings", "towers", "bomb",
             "cam", "weapon", "hammer", "colorwar", "battle", "music", "multiply", "bricks2", "glass", "walls",
             "bricks", "rays", "beams", "rps2", "arms"]
-# ROTATION の先頭を出す枠（日付, その日の何番目の枠か。0 = 朝、1 = 夜）
-ROTATION_START = (date(2026, 12, 2), 1)
+# ROTATION の先頭を出す枠（日付, その日の何番目の枠か。0 = 朝、1 = 夜）。
+# 途中に型を足すときは、足した場所より後ろの型がずれる。いまの枠より前に足したら、ここを 1 枠前へ動かす
+ROTATION_START = (date(2026, 12, 2), 0)
 
 
 def read_queue():
