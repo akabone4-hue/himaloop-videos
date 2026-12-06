@@ -7,7 +7,7 @@
 仕組み:
   ・動画は今までどおり「型の名前 + シード」だけで決まる（同じシードなら、いつ作っても同じ動画）。
   ・日替わりの投稿のシードは「年月日 + 枠（0 = 朝、1 = 夜）」。そこから「何周目か」を出す。
-    同じ型は 1 周（ROTATION の長さ）ごとに 1 回出るので、続けて出る 2 本は必ず別の組になる。
+    同じ型は 1 周（ROTATION をひと回り）ごとに 1 回出るので、続けて出る 2 本は必ず別の組になる。
   ・手で付けた小さいシード（1, 2, 3 …）は、その数がそのまま番号になる。見本を作るときに組を選びやすい。
 
 型の側の使い方:
@@ -22,7 +22,10 @@ from datetime import date
 
 
 def cycle_of(seed):
-    """シードから「何周目か」を出す。日替わりのシード（年月日 + 枠）でなければ、シードそのもの。"""
+    """シードから「何周目か」を出す。日替わりのシード（年月日 + 枠）でなければ、シードそのもの。
+
+    周は、投稿の順番（next_post.ROTATION）の先頭の型が出る枠で 1 つ進む。数え始めは next_post.ROTATION_START の枠で、
+    その周の番号が next_post.ROTATION_CYCLE。順番に型を足しても引いても、先頭の枠から数え直すので、周の境目はずれない。"""
     seed = int(seed)
     d, idx = divmod(seed, 10)
     try:
@@ -30,8 +33,11 @@ def cycle_of(seed):
     except ValueError:
         return seed
     import next_post
+    per_day = len(next_post.POST_TIMES)
+    start_day, start_idx = next_post.ROTATION_START
     # 枠の数字が 2 以上になるのは、長さの合うシードを探して先へ進んだときだけ。その日の夜の枠と同じ周に数える
-    return (day.toordinal() * len(next_post.POST_TIMES) + min(idx, len(next_post.POST_TIMES) - 1)) // len(next_post.ROTATION)
+    n = (day.toordinal() - start_day.toordinal()) * per_day + min(idx, per_day - 1) - start_idx
+    return next_post.ROTATION_CYCLE + n // len(next_post.ROTATION)
 
 
 def index(rng):

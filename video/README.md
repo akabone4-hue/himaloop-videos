@@ -92,6 +92,8 @@ python video/make.py rings --preview       # 低画質で手早く確認
 | `tools/template_sim.py` | 新しい型を作るときの骨組み（そのまま動く見本。決まりを守る場所に印がある） |
 | `tools/balance.py` | 絵を描かずに何十回も回して、長さと勝ち方のかたよりを調べる |
 | `tools/review.py` | できあがった動画を機械で点検する（長さ・音量・無音・停滞・端）。コマの一覧画像も作る |
+| `tools/samples.py` / `tools/samples_page.html` | 見本を持ち主に見せる「確認ページ」の材料作りと、ページの元（手順は `QUALITY.md` §2） |
+| `tools/upcoming.py` | これから投稿される回の一覧（日付・型・シード・何周目か） |
 | `tools/smoke.py` | 直したあとの確認。全部の型が落ちないか、順番待ちの動画の中身が変わっていないか（`tools/golden.json` と比べる） |
 | `upload_youtube.py` | YouTube へのアップロード（認証情報は GitHub の Secrets から読む） |
 | `next_post.py` / `post_queue.txt` | 次に投稿する動画を決める。予約リストは上から順に 1 日 1 本 |

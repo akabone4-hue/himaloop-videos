@@ -27,6 +27,7 @@ python video/tools/balance.py 型 --seeds 1-64  絵なしで回して、長さ�
 python video/tools/review.py 動画.mp4          機械で点検し、コマの一覧画像を作る
 python video/tools/smoke.py --golden           直したあと: 落ちないか、順番待ちの動画が変わっていないか
 python video/tools/upcoming.py 30             これから出る回の一覧（日付・型・シード）。見本はこのシードで作る
+python video/tools/samples.py 出力先 動画.mp4…  見本を「確認ページ」に並べる材料を作る（手順は QUALITY.md §2）
 ```
 
 新しい型は `video/tools/template_sim.py`（そのまま動く骨組み）を写して始める。本番の書き出しのあとは、点検結果が自動で出る。
@@ -38,6 +39,7 @@ python video/tools/upcoming.py 30             これから出る回の一覧（�
 - **新しい型は、持ち主が「良い」と言うまで投稿の順番（`post_queue.txt`・`ROTATION`）に入れない。**
 - **順番待ちの動画の中身を、知らないうちに変えない。** 共通の部品を直したら `smoke.py --golden`。
 - **自分で見直してから送る。** `review.py` と、`QUALITY.md` の「目で見る項目」。
+- **見本は、会話に 1 本ずつ貼らず、確認ページ「HimaLoop 見本の確認」に並べる**（持ち主の希望。手順は `QUALITY.md` §2）。
 - 鍵や合言葉（YouTube・Buffer など）は GitHub の Secrets にだけ置く。会話・ファイル・ログに書かない、表示しない。
 - 他人の映像・音楽・キャラクター・ロゴ・実在の人物を使わない。
 - TikTok・X を画面操作や読み取りで自動化しない（投稿は Buffer 経由だけ）。

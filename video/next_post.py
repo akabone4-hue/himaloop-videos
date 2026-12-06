@@ -28,6 +28,10 @@ ROTATION = ["gear2", "towers2", "fillwave", "grow", "cannons", "gear", "merge", 
 # ROTATION の先頭を出す枠（日付, その日の何番目の枠か。0 = 朝、1 = 夜）。
 # 途中に型を足すときは、足した場所より後ろの型がずれる。いまの枠より前に足したら、ここを 1 枠前へ動かす
 ROTATION_START = (date(2026, 12, 2), 0)
+# ROTATION_START の枠から始まる周の番号。型の「見た目と条件の組」を回ごとに変えるのに使う（variants.py）。
+# 型を足す・抜くだけなら、そのまま。並べ直して ROTATION_START を先の日付へ動かしたときは、「その時の周 + 1」にする
+# （今の周は `python video/tools/upcoming.py` で見える）。同じ番号に戻すと、前と同じ組がもう一度出てしまう
+ROTATION_CYCLE = 59196
 
 
 def read_queue():
