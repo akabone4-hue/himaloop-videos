@@ -1,6 +1,6 @@
 # 投稿一覧
 
-最終更新: 2026-12-06 07:14 JST ／ 新しい動画が上に並びます
+最終更新: 2026-12-09 07:15 JST ／ 新しい動画が上に並びます
 
 YouTube・TikTok・X へは自動で投稿されます（TikTok と X は、YouTube の約 10 分後に Buffer 経由）。
 下のリンクと文面は、手で投稿し直したいとき用です。
@@ -11,6 +11,132 @@ YouTube・TikTok・X へは自動で投稿されます（TikTok と X は、YouT
 2. 「TikTok の投稿画面を開く」を押し、保存した mp4 を選ぶ
 3. 下の文面の右上にあるコピーボタンを押し、説明欄に貼って投稿する
 4. X も同じ手順で、X 用の文面を貼る
+
+---
+
+## 12/9（水） More balls or faster growth - which one wins?
+
+- 種類: 4 色の陣取り合戦 ／ 長さ: 38.2秒
+- **[動画をダウンロード](https://github.com/akabone4-hue/himaloop-videos/releases/download/videos/colorwar_202612090.mp4)**（colorwar_202612090.mp4）
+- YouTube: https://www.youtube.com/shorts/f_tAg6uoTDk
+
+**TikTok** ／ [TikTok の投稿画面を開く](https://www.tiktok.com/tiktokstudio/upload)
+
+````text
+More balls or faster growth - which one wins?
+#territorywar #colorbattle #satisfying #simulation #fyp
+````
+
+**X** ／ [X の投稿画面を開く](https://x.com/compose/post)
+
+````text
+More balls or faster growth - which one wins?
+````
+
+---
+
+## 12/8（火） 1 ball, 2 pistons
+
+- 種類: 左右のピストンと壁にはさまれたボールが 2 個に増える ／ 長さ: 32.1秒
+- **[動画をダウンロード](https://github.com/akabone4-hue/himaloop-videos/releases/download/videos/hammer_202612081.mp4)**（hammer_202612081.mp4）
+- YouTube: https://www.youtube.com/shorts/ofgTj7_vc9A
+
+**TikTok** ／ [TikTok の投稿画面を開く](https://www.tiktok.com/tiktokstudio/upload)
+
+````text
+1 ball, 2 pistons
+#ballsimulation #asmr #satisfying #simulation #fyp
+````
+
+**X** ／ [X の投稿画面を開く](https://x.com/compose/post)
+
+````text
+1 ball, 2 pistons
+````
+
+---
+
+## 12/8（火） HAMMER vs SWORD - who wins?
+
+- 種類: 武器を持ったボールの 1 対 1（当てるたびに強くなる） ／ 長さ: 27.4秒
+- **[動画をダウンロード](https://github.com/akabone4-hue/himaloop-videos/releases/download/videos/weapon_202612080.mp4)**（weapon_202612080.mp4）
+- YouTube: https://www.youtube.com/shorts/7SE6kVTjWf8
+
+**TikTok** ／ [TikTok の投稿画面を開く](https://www.tiktok.com/tiktokstudio/upload)
+
+````text
+HAMMER vs SWORD - who wins?
+#ballbattle #weaponball #satisfying #simulation #fyp
+````
+
+**X** ／ [X の投稿画面を開く](https://x.com/compose/post)
+
+````text
+HAMMER vs SWORD - who wins?
+````
+
+---
+
+## 12/7（月） 1 ball, 3 rollers, and they keep getting faster
+
+- 種類: 3 つのローラーと壁にはさまれたボールが 2 個に増える。回転はだんだん速くなる ／ 長さ: 26.7秒
+- **[動画をダウンロード](https://github.com/akabone4-hue/himaloop-videos/releases/download/videos/cam_202612072.mp4)**（cam_202612072.mp4）
+- YouTube: https://www.youtube.com/shorts/EBmIV7ThSVE
+
+**TikTok** ／ [TikTok の投稿画面を開く](https://www.tiktok.com/tiktokstudio/upload)
+
+````text
+1 ball, 3 rollers, and they keep getting faster
+#ballsimulation #satisfying #simulation #fyp
+````
+
+**X** ／ [X の投稿画面を開く](https://x.com/compose/post)
+
+````text
+1 ball, 3 rollers, and they keep getting faster
+````
+
+---
+
+## 12/7（月） 8 balls, 1 bomb, 7 explosions
+
+- 種類: 爆弾まわしの生き残り戦（触れると爆弾が移る。8 色） ／ 長さ: 29.1秒
+- **[動画をダウンロード](https://github.com/akabone4-hue/himaloop-videos/releases/download/videos/bomb_202612070.mp4)**（bomb_202612070.mp4）
+- YouTube: https://www.youtube.com/shorts/WsUNKP85TaE
+
+**TikTok** ／ [TikTok の投稿画面を開く](https://www.tiktok.com/tiktokstudio/upload)
+
+````text
+8 balls, 1 bomb, 7 explosions
+#ballrace #hotpotato #satisfying #simulation #fyp
+````
+
+**X** ／ [X の投稿画面を開く](https://x.com/compose/post)
+
+````text
+8 balls, 1 bomb, 7 explosions
+````
+
+---
+
+## 12/6（日） Few balls that triple, or hundreds from the start?
+
+- 種類: 条件の違う 3 つの塔。10 階を最初に壊すのは？ ／ 長さ: 39.5秒
+- **[動画をダウンロード](https://github.com/akabone4-hue/himaloop-videos/releases/download/videos/towers_202612061.mp4)**（towers_202612061.mp4）
+- YouTube: https://www.youtube.com/shorts/2v57n8lTBaE
+
+**TikTok** ／ [TikTok の投稿画面を開く](https://www.tiktok.com/tiktokstudio/upload)
+
+````text
+Few balls that triple, or hundreds from the start?
+#simulation #satisfying #fyp
+````
+
+**X** ／ [X の投稿画面を開く](https://x.com/compose/post)
+
+````text
+Few balls that triple, or hundreds from the start?
+````
 
 ---
 
