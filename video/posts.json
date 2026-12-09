@@ -1,5 +1,20 @@
 [
  {
+  "posted_at": "2026-12-09T14:12:01+00:00",
+  "type": "battle",
+  "seed": 202612092,
+  "label_ja": "HP 制のボールバトル（最後の 1 個が勝ち）",
+  "file": "battle_202612092.mp4",
+  "duration": 26.6,
+  "title": "Last ball standing wins",
+  "title_ja": "最後まで残るのは何色？",
+  "tiktok_caption": "Last ball standing wins\n#ballbattle #battleroyale #satisfying #simulation #fyp",
+  "x_post": "Last ball standing wins",
+  "asset_url": "https://github.com/akabone4-hue/himaloop-videos/releases/download/videos/battle_202612092.mp4",
+  "youtube_url": "https://www.youtube.com/shorts/lxc2InXlDU0",
+  "privacy": "public"
+ },
+ {
   "posted_at": "2026-12-08T22:15:23+00:00",
   "type": "colorwar",
   "seed": 202612090,
