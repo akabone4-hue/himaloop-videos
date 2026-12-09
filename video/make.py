@@ -26,8 +26,12 @@ import variants        # noqa: E402
 
 def measure(spec, seed):
     v = engine.Video("", dry=True)
-    spec["run"](v, engine.Rng(seed))
-    return v.finish()
+    meta = spec["run"](v, engine.Rng(seed)) or {}
+    d = v.finish()
+    # 型が「この回は見どころが足りない」と言ったら、長さが合っていても選ばない（registry.py の "accept"）
+    if "accept" in spec and not spec["accept"](meta):
+        return 0.0
+    return d
 
 
 def find_seed(spec, start_seed, tries=60):

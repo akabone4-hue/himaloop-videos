@@ -9,6 +9,7 @@ import sims_light
 import sims_more
 import sims_pack
 import sims_party
+import sims_dish
 import sims_ring
 import sims_squeeze
 import sims_swarm
@@ -114,6 +115,13 @@ SIMS = {
     "escape": {       # 試作（2026-12-05）。まだ見てもらっていない。投稿の順番には入れない
         "run": sims_ring.run_escape, "length": (20, 40), "ja": "試作: 跳ねるたびに大きくなる玉が、大きくなりすぎる前にすき間から抜けられるか",
         "titles": ["大きくなりすぎる前に抜けられるか", "Can it escape before it gets too big?"],
+    },
+    "jackpot": {      # 試作（2026-12-09）。持ち主の参考動画「ゴールがあって、それを待つ」を受けて作った。投稿の順番には入れない
+        "run": sims_dish.run_jackpot, "length": (26, 42), "variants": True,
+        # 最後の皿で 3 回は外れてから当たる回だけを選ぶ（最初に来た玉がそのまま当たると、待つ面白さがない）
+        "accept": lambda meta: meta.get("last_tries", 0) >= 4,
+        "ja": "試作: 3 段の皿。金の穴を 3 回続けて通る玉が出るまで、玉を流し続ける",
+        "titles": ["金の穴を3回続けて通るのは何個目？", "3 dishes, 1 gold hole each"],
     },
     "gear2": {
         "run": sims_pack.run_gear2, "length": (22, 40), "variants": True, "ja": "歯車の別バージョン（アーム 4 本か 6 本。挟まれて潰されると 2 個に増える。回ごとに形と色が変わる）",
@@ -501,6 +509,17 @@ COPY.update({
                    "ただし大きいほど挟まれやすい。最後に残った1個が勝ち。",
         "ask_en": "Which size did you pick?", "ask_ja": "どの大きさを選んだ？",
         "hash": ["#ballrace", "#survival"], "keys": ["ball race", "survival", "last one standing", "生き残り"],
+    },
+    "jackpot": {
+        "en": ["3 dishes, 1 gold hole each - wait for the jackpot", "Which ball makes it through all 3 gold holes?",
+               "Every ball gets 3 chances to miss"],
+        "ja": ["3枚の皿、金の穴は1つずつ。大当たりを待つ", "金の穴を3回続けて通るのは何個目？", "どの玉にも、外れる機会が3回ある"],
+        "rule_en": "Balls drop onto the top dish and circle down to a ring of holes. Only the gold hole leads to the next dish; "
+                   "every other hole is a miss. A ball that finds the gold hole on all 3 dishes is the jackpot.",
+        "rule_ja": "玉は上の皿に落ち、回りながら穴の輪へ下りていきます。次の皿へ進めるのは金の穴だけで、ほかの穴は外れ。"
+                   "3枚とも金の穴に入った玉が大当たりです。",
+        "ask_en": "How many balls did you think it would take?", "ask_ja": "何個目で当たると思いましたか？",
+        "hash": ["#ballsimulation", "#satisfying"], "keys": ["ball simulation", "satisfying", "jackpot", "pachinko", "ボール 大当たり"],
     },
     "escape": {
         "en": ["Can it escape before it gets too big?", "It grows every bounce - will it fit through the gap?",
