@@ -123,6 +123,11 @@ SIMS = {
         "ja": "試作: 3 段の皿。金の穴を 3 回続けて通る玉が出るまで、玉を流し続ける",
         "titles": ["金の穴を3回続けて通るのは何個目？", "3 dishes, 1 gold hole each"],
     },
+    "jackpot3d": {    # 試作（2026-12-09）。jackpot と同じ動きを、Blender で立体に描く。書き出しに約 1 時間。投稿の順番には入れない
+        "run": sims_3d.run_jackpot3d, "length": (26, 42), "search": False, "heavy": True, "variants": True,
+        "ja": "試作: jackpot の 3D 版（玉の動きは同じ計算。絵だけ Blender）",
+        "titles": ["金の穴を3回続けて通るのは何個目？", "3 dishes, 1 gold hole each"],
+    },
     "gear2": {
         "run": sims_pack.run_gear2, "length": (22, 40), "variants": True, "ja": "歯車の別バージョン（アーム 4 本か 6 本。挟まれて潰されると 2 個に増える。回ごとに形と色が変わる）",
         "titles": ["4本のアームに潰されるたび2倍", "Squeezed = x2 (4 arms)"],
@@ -583,6 +588,9 @@ COPY.update({
 COMMON_HASH = ["#shorts", "#satisfying", "#simulation", "#物理演算", "#シミュレーション"]
 COMMON_KEYS = ["shorts", "satisfying", "simulation", "physics simulation", "物理演算", "シミュレーション"]
 WEAPON_JA = {"SWORD": "剣", "DAGGER": "短剣", "SPEAR": "槍", "HAMMER": "ハンマー"}
+
+
+COPY["jackpot3d"] = COPY["jackpot"]        # 3D 版は、題名と説明を 2D 版と共有する
 
 
 def _fill(text, meta):

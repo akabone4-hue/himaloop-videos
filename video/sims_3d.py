@@ -18,6 +18,7 @@ import tempfile
 
 import pygame
 
+import engine
 import melodies
 import sims_course
 from engine import ARP_PAT, ARP_PROG, CX, H, W, mix
@@ -257,3 +258,71 @@ def run_marble(v, rng):
     _cleanup(work)
     gimmicks = [name for name, _t, _b in info["layout"]]
     return {"result": f"{names[winner]} wins; course: {' > '.join(gimmicks)}", "winner": names[winner]}
+
+
+def jackpot_record(rng, fps3d=30, audio=None):
+    """jackpot（sims_dish）を絵なしで最後まで回し、コマごとの記録と結果を返す。音は audio に入れる。"""
+    import sims_dish
+    d = engine.Video("", fps=fps3d, dry=True)
+    if audio is not None:
+        d.audio = audio
+    frames = []
+    meta = sims_dish.run_jackpot(d, rng, rec=frames)
+    counts = [int(c) for c in meta.get("fill", {}).get("holes", "3-4-6").split("-")]
+    holes = [[(sims_dish.R_RING * math.cos(math.pi / 2 + j * math.tau / kc), sims_dish.R_RING * math.sin(math.pi / 2 + j * math.tau / kc))
+              for j in range(kc)] for kc in counts]
+    rec = {"fps": fps3d, "frames": frames, "holes": holes, "colors": meta.get("colors"),
+           "rd": sims_dish.RD, "ring": sims_dish.R_RING, "hole_r": sims_dish.HOLE_R, "rb": sims_dish.RB,
+           "land_y": -(sims_dish.RD - sims_dish.RB - 8)}
+    return rec, meta
+
+
+def run_jackpot3d(v, rng):
+    """jackpot の 3D 版。玉の動きは 2D 版と同じ計算（30 コマ/秒で回す）。絵だけ Blender で描く。"""
+    rec, meta = jackpot_record(rng, audio=v.audio)
+    frames = rec["frames"]
+    info = work = None
+    if not v.dry:
+        def setup(work_dir):
+            path = os.path.join(work_dir, "record.json")
+            with open(path, "w") as f:
+                json.dump(rec, f)
+            return ["--record", path]
+        work, info = _blender("blender_dish.py", "dish.json", v, rng, setup=setup)
+        band = _top_band(300)
+        parts = engine.Particles()
+        gold = (255, 205, 70)
+    rep = max(1, round(v.fps / rec["fps"]))
+    n_tiers = len(rec["holes"])
+    done_f = next((i for i, fr in enumerate(frames) if fr["done"]), None)
+    for f, fr in enumerate(frames, start=1):
+        if not v.dry:
+            img = _frame(work, f)
+            if done_f is not None and f - 1 == done_f:
+                parts.burst(rng, tuple(info["gold"][-1]), gold, n=160, speed=1500, life=1.6, size=9)
+                parts.burst(rng, tuple(info["gold"][-1]), (255, 255, 255), n=60, speed=900, life=1.0, size=6)
+        for _ in range(rep):
+            if not v.dry:
+                v.surf.blit(img, (0, 0))
+                v.surf.blit(band, (0, 0))
+                v.text(f"{n_tiers} dishes, 1 gold hole each", 84, (CX, 130))
+                if not fr["done"]:
+                    v.text("Which ball makes it through all 3?", 60, (CX, 205), color=(200, 205, 220), outline=4)
+                else:
+                    v.text(f"Ball #{fr['win']:,} made it through all 3", 60, (CX, 205), color=gold, outline=4)
+                for k in range(n_tiers):
+                    lx, ly = info["label"][k]
+                    if k < n_tiers - 1:
+                        v.text(f"GOLD x{fr['passed'][k]}", 46, (lx, ly), color=gold if fr["passed"][k] else (215, 220, 235), outline=3)
+                    elif not fr["done"]:
+                        v.text(f"MISSED x{fr['missed']}", 46, (lx, ly), color=(215, 220, 235), outline=3)
+                parts.step(1 / v.fps)
+                parts.draw(v)
+                if not fr["done"]:
+                    v.text(f"BALL #{fr['fed']:,}", 120, (CX, 1690))
+                else:
+                    v.text("JACKPOT!", 190, (CX, 1690), color=gold, outline=8)
+            v.end(glow=0.0)
+    if work:
+        _cleanup(work)
+    return meta

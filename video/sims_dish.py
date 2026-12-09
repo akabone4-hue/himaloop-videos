@@ -139,7 +139,8 @@ def _dish_space():
     return sp
 
 
-def run_jackpot(v, rng):
+def run_jackpot(v, rng, rec=None):
+    """rec にリストを渡すと、コマごとの玉の場所などを書き足す（3D 版 jackpot3d が、これを Blender で描く）。"""
     hole_counts = variants.pick(rng, JACKPOT_HOLES)
     colors = variants.pick(rng, JACKPOT_COLORS, shift=1)
     n_tiers = len(TIER_Y)
@@ -151,7 +152,7 @@ def run_jackpot(v, rng):
     vel_funcs = [_vel_func(kc) for kc in hole_counts]
     balls = [[] for _ in range(n_tiers)]        # 段ごと: [body, 玉の番号]
     drops = []                                  # 落ちている途中の玉 [行き先の段, 玉の番号, 始まり, 出発点(画面), 色の番号]
-    sinks = []                                  # 黒い穴に沈む玉 [x(画面), y(画面), 色の番号, 経過]
+    sinks = []                                  # 黒い穴に沈む玉 [x(画面), y(画面), 色の番号, 経過, 穴の番号]
     flashes = []                                # 穴に入った瞬間の輪 [x(画面), y(画面), 色, 経過, 大きさ]
     passed = [0] * n_tiers                      # 金の穴に入った数
     tried = [0] * n_tiers                       # その段に入った数
@@ -243,7 +244,7 @@ def run_jackpot(v, rng):
                             v.audio.note(t, penta(5 + 3 * k + passed[k] % 3, 60), 0.34 + 0.2 * k, "glock",
                                          channel=f"gold{k}", min_gap=0.05)
                     else:                                       # 黒い穴: 外れ
-                        sinks.append([sx, sy, k, 0.0])
+                        sinks.append([sx, sy, k, 0.0, hit])
                         if k == n_tiers - 1:                    # 最後の段の外れは、はっきり鳴らす
                             v.audio.note(t, 43 - (hit % 3) * 2, 0.6, "thud", channel="miss2", min_gap=0.05)
                             flashes.append([sx, sy, (150, 155, 170), 0.0, 0.8])
@@ -252,6 +253,12 @@ def run_jackpot(v, rng):
                 balls[k] = keep
                 if done_at is not None:
                     break
+        if rec is not None:
+            rec.append({"b": [[k, round(b.position.x, 1), round(b.position.y, 1)] for k in range(n_tiers) for b, _n in balls[k]],
+                        "d": [[d[0], round((t - d[2]) / FALL, 3), d[4]] for d in drops],
+                        "s": [[s_[2], s_[4], round(s_[3], 3)] for s_ in sinks],
+                        "fed": fed, "passed": list(passed), "missed": tried[-1] - len(balls[-1]) - passed[-1],
+                        "done": done_at is not None, "win": win_ball})
         # ---- 大当たり: 全部の玉が弾け飛ぶ
         if done_at is not None and not loose and (balls[0] or balls[1] or balls[2] or v.t == done_at):
             for k in range(n_tiers):
@@ -316,7 +323,7 @@ def run_jackpot(v, rng):
                 pulse = 0.55 + 0.45 * math.sin(t * 5.0 + k)
                 pygame.draw.ellipse(v.surf, mix((120, 90, 20), GOLD, pulse),
                                     (gx - HOLE_R - 4, gy - (HOLE_R + 4) * KY, (HOLE_R + 4) * 2, (HOLE_R + 4) * 2 * KY), 4)
-                for sx, sy, k_, age in sinks:                   # 黒い穴へ沈む玉
+                for sx, sy, k_, age, _j in sinks:                   # 黒い穴へ沈む玉
                     if k_ == k:
                         rr = RB * (1 - age / 0.14)
                         v.circle(mix(BALL_COLORS[k], (0, 0, 0), 0.4 + 0.6 * age / 0.14), (sx, sy), max(1, rr))
@@ -360,4 +367,4 @@ def run_jackpot(v, rng):
         return {"result": f"no jackpot after {fed} balls", "winner": "none", "tried": tried, "passed": passed}
     return {"result": f"jackpot: ball #{win_ball} of {fed} ({tried[1]} reached dish 2, {tried[2]} reached dish 3)",
             "winner": "jackpot", "tried": tried, "passed": passed, "last_tries": tried[-1],
-            "fill": {"holes": "-".join(str(c) for c in hole_counts)}}
+            "fill": {"holes": "-".join(str(c) for c in hole_counts)}, "colors": [list(c) for c in colors]}
