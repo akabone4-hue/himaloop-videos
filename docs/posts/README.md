@@ -1,6 +1,6 @@
 # 投稿一覧
 
-最終更新: 2026-12-09 23:12 JST ／ 新しい動画が上に並びます
+最終更新: 2026-12-10 07:12 JST ／ 新しい動画が上に並びます
 
 YouTube・TikTok・X へは自動で投稿されます（TikTok と X は、YouTube の約 10 分後に Buffer 経由）。
 下のリンクと文面は、手で投稿し直したいとき用です。
@@ -11,6 +11,27 @@ YouTube・TikTok・X へは自動で投稿されます（TikTok と X は、YouT
 2. 「TikTok の投稿画面を開く」を押し、保存した mp4 を選ぶ
 3. 下の文面の右上にあるコピーボタンを押し、説明欄に貼って投稿する
 4. X も同じ手順で、X 用の文面を貼る
+
+---
+
+## 12/10（木） Ode to Joy played by a bouncing ball
+
+- 種類: 曲に合わせて跳ねるボール（1 バウンド = 1 音） ／ 長さ: 24.6秒
+- **[動画をダウンロード](https://github.com/akabone4-hue/himaloop-videos/releases/download/videos/music_202612100.mp4)**（music_202612100.mp4）
+- YouTube: https://www.youtube.com/shorts/4dM-j3i112Q
+
+**TikTok** ／ [TikTok の投稿画面を開く](https://www.tiktok.com/tiktokstudio/upload)
+
+````text
+Ode to Joy played by a bouncing ball
+#bouncingball #classicalmusic #satisfying #simulation #fyp
+````
+
+**X** ／ [X の投稿画面を開く](https://x.com/compose/post)
+
+````text
+Ode to Joy played by a bouncing ball
+````
 
 ---
 
