@@ -23,6 +23,7 @@ jobs:
       YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
       YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
       BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+      YT_API_KEY: ${{ secrets.YT_API_KEY }}      # 任意。あれば、コメントの本文を読む（POSTING.md）
     steps:
       - name: Check credentials
         id: cred
