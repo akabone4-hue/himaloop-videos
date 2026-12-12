@@ -618,6 +618,16 @@ COPY.update({
         "ask_en": "Which hit did you guess?", "ask_ja": "何回目だと思った？",
         "hash": ["#physics", "#satisfying"], "keys": ["physics simulation", "wrecking ball", "satisfying", "鉄球 シミュレーション"],
     },
+    "slice": {
+        "en": ["1 cube, 15 cuts", "Every cut doubles the pieces", "15 cuts = 32,768 pieces"],
+        "ja": ["立方体を15回切ると何個になる？", "切るたびに2倍。15回で32,768個", "1個の立方体を15回切る"],
+        "rule_en": "A cube is cut 15 times. Every cut slices all pieces in half, so the count doubles each time: "
+                   "2, 4, 8 ... 32,768. Then it all falls apart.",
+        "rule_ja": "立方体を15回切ります。1回切るたびに、全部のかけらが半分になるので、数は2倍ずつ増えます。"
+                   "2、4、8 … 32,768個。最後は崩れて山になります。",
+        "ask_en": "Did you guess the final number?", "ask_ja": "最後の数、当てられた？",
+        "hash": ["#3d", "#satisfying"], "keys": ["3d animation", "satisfying", "cube", "slicing", "立方体 切る"],
+    },
     "escape": {
         "en": ["Can it escape before it gets too big?", "It grows every bounce - will it fit through the gap?",
                "Escape or too big?"],
