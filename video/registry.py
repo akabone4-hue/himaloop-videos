@@ -10,6 +10,8 @@ import sims_more
 import sims_pack
 import sims_party
 import sims_bins
+import sims_freeze
+import sims_tug
 import sims_dish
 import sims_ring
 import sims_squeeze
@@ -123,6 +125,20 @@ SIMS = {
         "accept": lambda meta: meta.get("last_tries", 0) >= 4,
         "ja": "試作: 3 段の皿。金の穴を 3 回続けて通る玉が出るまで、玉を流し続ける",
         "titles": ["金の穴を3回続けて通るのは何個目？", "3 dishes, 1 gold hole each"],
+    },
+    "freeze": {       # 試作（2026-12-12）。「待つ型」の 3 つ目。時間切れの玉が固まって、じゃまになる。投稿の順番には入れない
+        "run": sims_freeze.run_freeze, "length": (22, 40),
+        # 6 個目より前に出てしまう回は選ばない（固まった玉が少ないと、見どころがない）
+        "accept": lambda meta: meta.get("escaped") and meta.get("balls", 0) >= 7,
+        "ja": "試作: 3 秒で輪のすき間から出られなかった玉は、その場で固まる。何個目で出られるか",
+        "titles": ["3秒で出られなかった玉は、その場で固まる", "3 seconds to escape, or freeze"],
+    },
+    "tug": {          # 試作（2026-12-12）。`cannons` の「待つ型」版。2 つの砲台が陣地を押し合う。投稿の順番には入れない
+        "run": sims_tug.run_tug, "length": (24, 42), "variants": True,
+        # きわどい回だけを選ぶ: 勝った側が 8% まで追い込まれてから巻き返したか、負けた側が残り 1 段の所で 2 秒以上ねばった
+        "accept": lambda meta: meta.get("low", 1) <= 0.08 or meta.get("stall", 0) >= 2.0,
+        "ja": "試作: 綱引き。速さが倍々になる砲台と、門が多い砲台が、陣地を押し合う",
+        "titles": ["陣地を全部取るのはどっち？", "Who takes the whole field?"],
     },
     "bins": {         # 試作（2026-12-12）。「待つ型」と「条件の違うレース」を合わせたもの。投稿の順番には入れない
         "run": sims_bins.run_bins, "length": (22, 36),
@@ -547,6 +563,27 @@ COPY.update({
                    "3枚とも金の穴に入った玉が大当たりです。",
         "ask_en": "How many balls did you think it would take?", "ask_ja": "何個目で当たると思いましたか？",
         "hash": ["#ballsimulation", "#satisfying"], "keys": ["ball simulation", "satisfying", "jackpot", "pachinko", "ボール 大当たり"],
+    },
+    "freeze": {
+        "en": ["3 seconds to escape, or freeze", "Too slow = frozen. Which ball gets out?", "Every frozen ball gets in the way"],
+        "ja": ["3秒で出られなかった玉は、その場で固まる", "遅い玉は固まる。何個目で出られる？", "固まった玉が、次の玉のじゃまをする"],
+        "rule_en": "Each ball has 3 seconds to get out through the gap in the turning ring. "
+                   "If it is too slow, it freezes right where it is and the next ball has to get past it.",
+        "rule_ja": "玉は3秒のあいだに、回る輪のすき間から外へ出ないといけません。"
+                   "間に合わなかった玉はその場で固まり、次の玉はそれをよけて進むことになります。",
+        "ask_en": "Which ball did you think would make it?", "ask_ja": "何個目で出られると思った？",
+        "hash": ["#bouncingball", "#oddlysatisfying"], "keys": ["bouncing ball", "escape", "frozen", "ボール 脱出"],
+    },
+    "tug": {
+        "en": ["Who takes the whole field?", "x2 speed vs more cannons - tug of war", "Down to the last row - can it come back?"],
+        "ja": ["陣地を全部取るのはどっち？", "速さ2倍 vs 門が多い。綱引き", "最後の1段まで押されて、巻き返せるか"],
+        "rule_en": "Two sides shoot at each other. Every hit turns one cell of the field to the shooter's color. "
+                   "One side starts slow but doubles its speed again and again; the other has more cannons. "
+                   "Whoever takes the whole field wins.",
+        "rule_ja": "上下の砲台が撃ち合います。1発当たるごとに、相手の陣地のマスが1つ自分の色に変わります。"
+                   "片方は最初は遅く、撃つ速さが何度も2倍になります。もう片方は門の数が多い。陣地を全部取ったほうの勝ち。",
+        "ask_en": "Did you think it would come back?", "ask_ja": "巻き返せると思った？",
+        "hash": ["#simulation", "#satisfying"], "keys": ["simulation", "tug of war", "cannons", "綱引き シミュレーション"],
     },
     "escape": {
         "en": ["Can it escape before it gets too big?", "It grows every bounce - will it fit through the gap?",
