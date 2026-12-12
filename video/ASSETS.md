@@ -13,8 +13,14 @@
 
 ## いまの状況（2026-12-12）
 
-- **作業環境から、素材サイトに届かない。** ネットワークの設定で止められている（Poly Haven・ambientCG・Freesound などを試して、どれも不可）。
-  持ち主に、下の入手先を許可してもらう必要がある。許可が出たら、この表の上から順に取り込む。
+- **12/12 夜に、持ち主が 4 つのサイトへの接続を許可した**（`api.polyhaven.com`・`dl.polyhaven.org`・`ambientcg.com`・`kenney.nl`。
+  作業環境「himaloop-videos」の設定に入っている）。試した結果:
+  - **Poly Haven: 取り込める。** `https://api.polyhaven.com/files/名前` で場所を調べ、`dl.polyhaven.org` から取る。最初の 2 つを取り込んだ（下の表）。
+  - **ambientCG: まだ取り込めない。** 一覧（API）は見えるが、ファイルの置き場が別の場所（`acg-download.struffelproductions.com`）で、そこは許可されていない。
+    使いたくなったら、その場所の許可を持ち主に頼む。当面は Poly Haven で足りる。
+  - **Kenney: まだ取り込めない。** ダウンロードの入り口が、機械からの取得を断る（サイト側の決まり。回り道はしない）。
+    効果音が要るときは、持ち主に zip を手で落として渡してもらう（Impact Sounds など。CC0）。
+- 取り込んだ素材は、まだどの型でも使っていない。次の一歩: 3D の型の床を木にする・金属の玉に背景の光を映す、を 1 コマで試す（`KNOWHOW_3D.md` §14 の続き）。
 - Blender（`bpy`）に付いてくる素材（背景の光など）は、この入れ方（pip）では入っていなかった。
 - それまでは、自作でまかなう（下の「自作でまかなっている物」）。
 - GitHub にある楽器の録音（VSCO 2 CE）も、この作業では取り込めなかった（ほかのリポジトリを足す操作が、持ち主の確認なしではできない）。
@@ -52,7 +58,7 @@
 
 ## 取り込んだ素材
 
-（まだない）
-
 | ファイル | 入手先 | 許可の種類 | 取り込んだ日 | 使っている型 |
 |---|---|---|---|---|
+| `video/assets/hdri/studio_small_08_1k.hdr`（1.5MB） | Poly Haven「Studio Small 08」（作者 Sergej Majboroda） | CC0 | 2026-12-12 | まだなし（背景の光・映りこみ用） |
+| `video/assets/textures/wood_floor_deck/`（色・ざらつき・凹凸の 3 枚、2.2MB） | Poly Haven「Wood Floor Deck」 | CC0 | 2026-12-12 | まだなし（床・台を木にする用） |
