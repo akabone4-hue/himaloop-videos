@@ -1,6 +1,6 @@
 # 動画の数字
 
-最終更新: 2026-12-12 21:29 JST ／ 1 日 1 回、自動で更新されます
+最終更新: 2026-12-12 22:14 JST ／ 1 日 1 回、自動で更新されます
 
 ## 見方
 
@@ -13,11 +13,11 @@
 | 投稿日時 | 種類 | タイトル | YouTube 再生数 | 高評価 | コメント | 平均視聴率 | 平均視聴時間 | 共有 | 登録者 | TikTok 再生数 | X 表示回数 |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | 12/12 7:12 | walls | [One step away... then a wall](https://www.youtube.com/shorts/hsUlrsW102w) | 2 | 0 | 0 | — | — | — | — | — | — |
-| 12/11 23:12 | glass | [1 cannon vs a wall of glass](https://www.youtube.com/shorts/Gc5-R-i9B-U) | 973 | 3 | 0 | — | — | — | — | — | — |
-| 12/11 7:12 | bricks2 | [1 strong ball vs 6 weak ones - who digs through first?](https://www.youtube.com/shorts/JKzG0iStHI8) | 1,825 | 4 | 0 | — | — | — | — | — | — |
-| 12/10 23:14 | multiply | [1 ball becomes 220](https://www.youtube.com/shorts/aXlq4ZICVO4) | 11,043 | 179 | 0 | — | — | — | — | — | — |
+| 12/11 23:12 | glass | [1 cannon vs a wall of glass](https://www.youtube.com/shorts/Gc5-R-i9B-U) | 993 | 3 | 0 | — | — | — | — | — | — |
+| 12/11 7:12 | bricks2 | [1 strong ball vs 6 weak ones - who digs through first?](https://www.youtube.com/shorts/JKzG0iStHI8) | 1,820 | 4 | 0 | — | — | — | — | — | — |
+| 12/10 23:14 | multiply | [1 ball becomes 220](https://www.youtube.com/shorts/aXlq4ZICVO4) | 11,064 | 181 | 0 | — | — | — | — | — | — |
 | 12/10 7:12 | music | [Ode to Joy played by a bouncing ball](https://www.youtube.com/shorts/4dM-j3i112Q) | 1,762 | 16 | 1 | 73% | 18.0秒 | 0 | +2 | — | 2 |
-| 12/9 23:12 | battle | [Last ball standing wins](https://www.youtube.com/shorts/lxc2InXlDU0) | 1,418 | 9 | 2 | 77% | 20.0秒 | 0 | +2 | — | — |
+| 12/9 23:12 | battle | [Last ball standing wins](https://www.youtube.com/shorts/lxc2InXlDU0) | 1,410 | 9 | 2 | 77% | 20.0秒 | 0 | +2 | — | — |
 | 12/9 7:15 | colorwar | [More balls or faster growth - which one wins?](https://www.youtube.com/shorts/f_tAg6uoTDk) | 1,247 | 5 | 0 | 64% | 24.0秒 | 0 | +0 | — | 1 |
 | 12/8 23:19 | hammer | [1 ball, 2 pistons](https://www.youtube.com/shorts/ofgTj7_vc9A) | 17 | 0 | 0 | 92% | 30.0秒 | 0 | +0 | — | — |
 | 12/8 7:12 | weapon | [HAMMER vs SWORD - who wins?](https://www.youtube.com/shorts/7SE6kVTjWf8) | 4,716 | 88 | 0 | 83% | 23.0秒 | 0 | +4 | — | — |
@@ -27,7 +27,7 @@
 | 12/6 7:14 | rings | [10 spinning rings, 1 ball](https://www.youtube.com/shorts/Vkva3PB7C8c) | 3,794 | 40 | 1 | 76% | 29.0秒 | 0 | +1 | — | — |
 | 12/5 23:12 | blackhole | [Pick a color before the hole gets bigger](https://www.youtube.com/shorts/oIVLhtu9uzU) | 6,153 | 93 | 0 | 86% | 31.0秒 | 0 | +4 | — | — |
 | 12/5 7:11 | merge | [Same number = merge. Can it reach 1024?](https://www.youtube.com/shorts/VOj2WMSmpgc) | 2,671 | 23 | 1 | 69% | 20.0秒 | 0 | +3 | — | — |
-| 12/4 23:13 | gear | [Squeezed = x2](https://www.youtube.com/shorts/Yp3mzPCi148) | 34,925 | 376 | 4 | 88% | 28.0秒 | 0 | +26 | — | — |
+| 12/4 23:13 | gear | [Squeezed = x2](https://www.youtube.com/shorts/Yp3mzPCi148) | 34,903 | 376 | 4 | 88% | 28.0秒 | 0 | +26 | — | — |
 | 12/4 7:13 | cannons | [One cannon that keeps doubling, or a whole row from the start?](https://www.youtube.com/shorts/VfTglsS57oc) | 4,546 | 38 | 1 | 81% | 34.0秒 | 0 | +0 | — | — |
 | 12/3 23:13 | grow | [In the Hall of the Mountain King but the ball keeps growing](https://www.youtube.com/shorts/ccWhiWbVAOQ) | 3,936 | 49 | 1 | 87% | 26.0秒 | 0 | +4 | — | — |
 | 12/3 7:12 | towers2 | [3 towers, 3 rules - who breaks floor 10 first?](https://www.youtube.com/shorts/m4FF0svVFic) | 12,640 | 99 | 2 | 90% | 35.0秒 | 0 | +4 | — | — |
@@ -38,7 +38,7 @@
 | 11/30 23:12 | rps2 | [34 flames, 34 drops, 34 leaves. One survives](https://www.youtube.com/shorts/HAVo2l2rwbg) | 1,169 | 8 | 0 | 67% | 25.0秒 | 0 | +0 | — | — |
 | 11/30 7:09 | bricks2 | [1 strong ball vs 6 weak ones - who digs through first?](https://www.youtube.com/shorts/DN0a6PLDXYk) | 1,612 | 12 | 1 | 76% | 19.0秒 | 0 | +0 | — | — |
 | 11/29 23:12 | blackhole | [Pick a color before the hole gets bigger](https://www.youtube.com/shorts/4uWBXzjdh1Y) | 1,871 | 29 | 0 | 94% | 23.0秒 | 0 | +1 | — | — |
-| 11/29 7:08 | towers2 | [3 towers, 3 rules - who breaks floor 10 first?](https://www.youtube.com/shorts/YaraGsslxds) | 8,051 | 50 | 1 | 100% | 39.0秒 | 0 | +2 | — | — |
+| 11/29 7:08 | towers2 | [3 towers, 3 rules - who breaks floor 10 first?](https://www.youtube.com/shorts/YaraGsslxds) | 8,050 | 50 | 1 | 100% | 39.0秒 | 0 | +2 | — | — |
 | 11/28 23:12 | bomb | [Touch to pass the bomb - last ball wins](https://www.youtube.com/shorts/iZmphyT1gqU) | 1,399 | 14 | 0 | 95% | 28.0秒 | 0 | +0 | — | — |
 | 11/28 7:12 | merge | [Every merge doubles the number](https://www.youtube.com/shorts/FayqjvGXXzA) | 2,154 | 17 | 2 | 63% | 20.0秒 | 0 | +2 | — | — |
 | 11/27 23:12 | cannons | [3 cannons, 3 rules - who breaks the wall first?](https://www.youtube.com/shorts/Tb7pwsQJOdE) | 4,717 | 50 | 0 | 97% | 33.0秒 | 0 | +1 | — | — |
@@ -63,12 +63,12 @@
 
 | 種類 | 内容 | 本数 | 1 本あたりの再生数 | 平均視聴率 |
 |---|---|---:|---:|---:|
-| gear | 歯車の2本のアームに挟まれて潰されたボールが2個に増える | 2 | 29,295 | 89% |
+| gear | 歯車の2本のアームに挟まれて潰されたボールが2個に増える | 2 | 29,284 | 89% |
 | gear2 | 歯車の別バージョン（アーム 4 本。挟まれて潰されると 2 個に増える） | 2 | 12,933 | 104% |
-| towers2 | 3 つの塔の別バージョン（階ごとに 2 倍／毎秒増える／増えない） | 2 | 10,346 | 95% |
+| towers2 | 3 つの塔の別バージョン（階ごとに 2 倍／毎秒増える／増えない） | 2 | 10,345 | 95% |
 | fillwave | 形を埋め尽くしたあと、色の波が走る | 1 | 8,481 | 102% |
 | towers | 条件の違う 3 つの塔。10 階を最初に壊すのは？ | 2 | 6,962 | 86% |
-| multiply | 脱出するたびにボールが 2 個増える | 2 | 6,258 | 68% |
+| multiply | 脱出するたびにボールが 2 個増える | 2 | 6,268 | 68% |
 | grow | バウンドするたびに大きくなるボール（当たるたびに曲が進む） | 2 | 4,990 | 95% |
 | cannons | 条件の違う 3 つの砲台。壁を最初に壊すのは？ | 2 | 4,632 | 89% |
 | blackhole | 育っていくブラックホールから逃げる生き残り戦（8 色） | 2 | 4,012 | 90% |
@@ -76,15 +76,15 @@
 | rings | 回転するリングのすき間から脱出 | 2 | 2,792 | 81% |
 | merge | 同じ数字のボールが触れるとまとまって倍になる（1024 まで） | 2 | 2,412 | 66% |
 | cam | 3 つのローラーと壁にはさまれたボールが 2 個に増える。回転はだんだん速くなる | 2 | 1,960 | 89% |
-| bricks2 | 条件の違うブロック掘りレース（強い 1 個／2 個／弱い 6 個） | 2 | 1,718 | 76% |
+| bricks2 | 条件の違うブロック掘りレース（強い 1 個／2 個／弱い 6 個） | 2 | 1,716 | 76% |
 | music | 曲に合わせて跳ねるボール（1 バウンド = 1 音） | 2 | 1,646 | 72% |
-| battle | HP 制のボールバトル（最後の 1 個が勝ち） | 2 | 1,478 | 76% |
+| battle | HP 制のボールバトル（最後の 1 個が勝ち） | 2 | 1,474 | 76% |
 | beams | 緑の光線に触れると 2 倍、赤の光線に触れると消える | 1 | 1,438 | 84% |
 | bomb | 爆弾まわしの生き残り戦（触れると爆弾が移る。8 色） | 2 | 1,403 | 85% |
 | colorwar | 4 色の陣取り合戦 | 2 | 1,402 | 66% |
 | bricks | ブロックを掘り進むレース（4 色） | 1 | 1,349 | 59% |
 | plinko | 600 個のボールを釘の板に落とす（山の形ができる） | 1 | 1,336 | 58% |
-| glass | 右の砲台がガラスを撃つ。当たったボールは消えてガラスが欠け、外れてくぼみに落ちたボールは倍率ぶん増えて撃ち直される | 2 | 1,172 | 70% |
+| glass | 右の砲台がガラスを撃つ。当たったボールは消えてガラスが欠け、外れてくぼみに落ちたボールは倍率ぶん増えて撃ち直される | 2 | 1,182 | 70% |
 | rps2 | rps の別バージョン。炎・水・葉の 3 すくみ | 1 | 1,169 | 67% |
 | hammer | 左右のピストンと壁にはさまれたボールが 2 個に増える | 2 | 840 | 77% |
 | arms | 四隅のアームと壁に挟まれて潰されたボールが2個に増える | 1 | 749 | 160% |
