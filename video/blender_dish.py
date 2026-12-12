@@ -196,7 +196,8 @@ def main():
     # ---- 滑り台（金の穴の下から、次の皿の発射台まで。皿の外側を回って、ふちに沿う向きで着く）
     # 2026-12-12 の指摘「上から下に落ちる時に、滑り台みたいにする等にしてみて」「今は上から直接穴に落ちているように見える」
     SL_END = 0.9                                    # 道のりのこの割合まで、といがある（残りは、ふちを越えて皿に落ちる）
-    TR = RB * 1.7                                   # といの半径
+    TR = RB * 2.3                                   # といの半径。浅い「とい」にする（深いと、横から見たときに壁で玉が隠れる）
+    TR_ARC = 0.27                                   # といの断面の弧（半円に対する割合の半分）。壁の高さは玉の半径の約 0.8 倍
     slides = {}
     if a.slides:
         def smooth(x):
@@ -239,7 +240,7 @@ def main():
                 up = side.cross(tan).normalized()
                 c0 = p + up * (TR - RB)             # といの円の中心（玉は底に乗る）
                 for j in range(NC):
-                    al = math.pi * (-0.08 + 1.16 * j / (NC - 1))
+                    al = math.pi * (0.5 - TR_ARC + 2 * TR_ARC * j / (NC - 1))
                     verts.append(tuple(c0 + side * (TR * math.cos(al)) - up * (TR * math.sin(al))))
             for i in range(NS):
                 for j in range(NC - 1):
@@ -311,13 +312,13 @@ def main():
         used = [0] * n_tiers
         out = []                                    # [色, 場所]
         for k, x, y in fr["b"]:
-            out.append((k, world(k, x * U, y * U, RB)))
-        for k_to, u, ci in fr["d"]:
-            out.append((ci, drop_pos(k_to, min(1.0, u))))
+            out.append((k, world(k, x * U, y * U, RB), True))
+        for k_to, u, ci in fr["d"]:             # 滑り台の上の玉は、影を落とさない（下の皿の離れた所に、点の影が出てしまう）
+            out.append((ci, drop_pos(k_to, min(1.0, u)), not (a.slides and k_to > 0)))
         for k, j, age in fr["s"]:
             p = world(k, *holes[k][j], RB)
             p.z -= 0.75 * min(1.0, age / 0.14)
-            out.append((k, p))
+            out.append((k, p, True))
         return out, used
 
     # ---- 大当たりのあと: 残っていた玉が弾け飛ぶ（ここだけ、こちらで動かす）
@@ -325,7 +326,7 @@ def main():
     burst = []
     if done_f is not None:
         start, _ = place(frames[done_f])
-        for ci, p in start:
+        for ci, p, _sh in start:
             ang = math.atan2(p.y, p.x) + rng.uniform(-0.6, 0.6)
             sp = rng.uniform(3.0, 11.0)
             burst.append([ci, p.copy(), Vector((math.cos(ang) * sp, math.sin(ang) * sp - rng.uniform(0.0, 3.0), rng.uniform(5.0, 15.0)))])
@@ -417,13 +418,14 @@ def main():
         scene.frame_set(f)
         if done_f is not None and f - 1 >= done_f:
             age = (f - 1 - done_f) / fps
-            items = [(ci, p + vel * age + g * (0.5 * age * age)) for ci, p, vel in burst]
+            items = [(ci, p + vel * age + g * (0.5 * age * age), True) for ci, p, vel in burst]
         else:
             items, _ = place(fr)
         used = [0] * n_tiers
-        for ci, p in items:
+        for ci, p, shadow in items:
             if used[ci] < len(pools[ci]):
                 pools[ci][used[ci]].location = p
+                pools[ci][used[ci]].visible_shadow = shadow
                 used[ci] += 1
         for ci in range(n_tiers):
             for ob in pools[ci][used[ci]:]:
