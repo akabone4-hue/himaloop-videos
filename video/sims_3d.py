@@ -387,9 +387,9 @@ def run_gear3d(v, rng):
 
 
 SLICE_CUTS = 15           # 切る回数（15 回で 32×32×32 = 32,768 個）
-SLICE_FIRST = 2.3         # 最初の間（秒）。切るたびに SLICE_RATIO 倍に縮む（だんだん速くなる）
-SLICE_RATIO = 0.875
-SLICE_MIN = 0.55          # いちばん短い間
+SLICE_FIRST = 2.6         # 最初の間（秒）。切るたびに SLICE_RATIO 倍に縮む（だんだん速くなる）
+SLICE_RATIO = 0.9
+SLICE_MIN = 0.8           # いちばん短い間
 
 
 def run_slice(v, rng):
@@ -405,7 +405,7 @@ def run_slice(v, rng):
         t += max(SLICE_MIN, gap)
         gap *= SLICE_RATIO
     fall_at = round(t + 0.5, 3)
-    total = fall_at + 4.2
+    total = fall_at + 4.5
     plan = {"fps": fps3d, "total": total, "cuts": cuts, "sweep": sweep, "part": part, "fall_at": fall_at, "hue": rng.random()}
     # ---- 音: 切るたびに「シュッ」と、だんだん高くなる鉄琴。最後に崩れる音
     for i, c in enumerate(cuts):

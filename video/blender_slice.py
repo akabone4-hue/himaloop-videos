@@ -133,6 +133,7 @@ def main():
             bpy.data.objects.remove(old, do_unlink=True)
             bpy.data.meshes.remove(old_me)
         holder["ob"], holder["key"] = ob, tuple(ms)
+        holder["u"], holder["paint"] = u, "own"
         return ob
 
     def put(cen, half, rot=None):
@@ -152,6 +153,7 @@ def main():
         axes = [centers(m) for m in ms]
         X, Y, Z = np.meshgrid(*axes, indexing="ij")
         P = np.stack([X.ravel(), Y.ravel(), Z.ravel()], axis=1)
+        holder["cut"] = None
         if k < 0:
             return P
         ax, m_new = k % 3, ms[k % 3]
@@ -168,9 +170,30 @@ def main():
         if hi - lo < 1e-6:
             frac = np.full(len(q), 0.5)
         w = np.clip((t - cuts[k] - sweep[k] * (0.1 + 0.8 * frac)) / part[k], 0.0, 1.0)
+        holder["cut"] = (ax, I, n, (t - cuts[k] - sweep[k] * (0.1 + 0.8 * frac)) > 0)      # 線がもう通ったかけら
         e = 1 - (1 - w) ** 3
         P[:, ax] = p0[I] + (p1[I] - p0[I]) * e
         return P
+
+    def paint(final=False):
+        """かけらの色を塗る。いま切っている最中は、線がまだ通っていないかけらを「切る前の色」（2 つで 1 つだった時の色）のままにする。
+        こうしないと、切りが始まった瞬間に左右の色が分かれて、線が通る前に切れたように見える
+        （2026-12-12 の指摘「切られる前に色が変わっていて、切った感が無い」）。"""
+        info = holder.get("cut")
+        u = holder["u"]
+        if final or info is None or info[3].all():
+            key, uu = "own", u
+        else:
+            ax, I, n, passed = info
+            key = passed.tobytes()
+            uu = u.copy()
+            uu[~passed, ax] = (((I // 2) + 0.5) / (n / 2))[~passed]
+        if holder["paint"] == key:
+            return
+        me = holder["ob"].data
+        me.color_attributes["col"].data.foreach_set("color", np.repeat(color_of(uu), 8, axis=0).ravel())
+        me.update()
+        holder["paint"] = key
 
     # ---- 切る線（光る細い棒）
     wire_mat = material("wire", (0.75, 0.95, 1.0), 0.3, 0.0, emit=14.0)
@@ -309,7 +332,9 @@ def main():
         if t < fall_at:
             P = grid(ms, t) + np.array([0.0, 0.0, BASE_Z], dtype=np.float32)
             put(P, half)
+            paint()
         else:
+            paint(final=True)
             tau = np.clip(t - fall_at - delay, 0.0, None)
             w = np.clip(tau / t_fall, 0.0, 1.0)
             P = start + (target - start) * (w ** 2)[:, None]
