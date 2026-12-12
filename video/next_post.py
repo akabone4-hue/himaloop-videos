@@ -22,16 +22,21 @@ QUEUE = os.path.join(HERE, "post_queue.txt")
 # 並べ直したら、下の ROTATION_START も「この並びの先頭を出す枠」に合わせる。
 # 2026-12-06 に `fillwave` を足した（試しの 1 本が 8,101 回・視聴率 101%。持ち主の指示）。再生数の順で 3 番目に入れ、
 # その先の型が 1 枠ずつずれないように、ROTATION_START も 1 枠前へ動かした（12/14 夜までの予定は変わらない。fillwave の最初は 12/16 朝）。
-ROTATION = ["gear2", "towers2", "fillwave", "grow", "cannons", "gear", "merge", "blackhole", "rings", "towers", "bomb",
-            "cam", "weapon", "hammer", "colorwar", "battle", "music", "multiply", "bricks2", "glass", "walls",
-            "bricks", "rays", "beams", "rps2", "arms"]
+# 2026-12-12 に `bins`・`freeze`・`tug` を足した（確認ページで合格。持ち主「合格した形は順番に入れて良い」）。
+# 12/12 夜〜12/14 夜（前の周の残り 5 本）と、見本を見てもらった 12/15 朝〜12/17 夜の 6 本は、型もシードも変えていない
+# （ROTATION_START を次の周の頭 12/15 朝へ動かし、足す場所を 7 番目より後ろ・最後の 5 つより前にした）。
+# 12/18 夜から先は、型が出る日がずれる（= シードが変わる）。新しい 3 つは、数字の出やすい夜の枠から始まるように置いた
+ROTATION = ["gear2", "towers2", "fillwave", "grow", "cannons", "gear", "merge", "bins", "blackhole", "rings", "towers",
+            "freeze", "bomb", "cam", "weapon", "tug", "hammer", "colorwar", "battle", "music", "multiply", "bricks2",
+            "glass", "walls", "bricks", "rays", "beams", "rps2", "arms"]
 # ROTATION の先頭を出す枠（日付, その日の何番目の枠か。0 = 朝、1 = 夜）。
-# 途中に型を足すときは、足した場所より後ろの型がずれる。いまの枠より前に足したら、ここを 1 枠前へ動かす
-ROTATION_START = (date(2026, 12, 2), 0)
+# 途中に型を足すときは、足した場所より後ろの型がずれる。いまの枠より前に足したら、ここを 1 枠前へ動かす。
+# この枠より前の日は、並びの後ろから数える（12/14 夜 = 最後の型）
+ROTATION_START = (date(2026, 12, 15), 0)
 # ROTATION_START の枠から始まる周の番号。型の「見た目と条件の組」を回ごとに変えるのに使う（variants.py）。
 # 型を足す・抜くだけなら、そのまま。並べ直して ROTATION_START を先の日付へ動かしたときは、「その時の周 + 1」にする
 # （今の周は `python video/tools/upcoming.py` で見える）。同じ番号に戻すと、前と同じ組がもう一度出てしまう
-ROTATION_CYCLE = 59196
+ROTATION_CYCLE = 59197
 
 
 def read_queue():
