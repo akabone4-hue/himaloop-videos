@@ -666,13 +666,15 @@ SQUEEZE_LOOKS = [(0.58, 1), (0.0, 1), (0.33, -1), (0.83, 1), (0.12, -1)]
 GEAR_LAST_BURST = 0.08      # settle のとき、上限のあとにこれだけ（上限に対する割合）増えたら「最後のひと増え」と数える
 GEAR_OVER = 1.6             # 同じく、上限の何倍まで増えたら待つのをやめるか
 GEAR_OVER_SECS = 4.0        # 同じく、何秒たったら待つのをやめるか
+GEAR_PULL_FROM = 200.0       # pull・swirl が効きはじめる、中心からの距離
 GEAR_START_TRIES = 16         # 最初の 1 個を置く向きを、何通り試すか
 GEAR_START_RADII = (170, 120, 220)      # 同じく、中心からの距離（先頭が元の値）
 GEAR_SHAPES = [dict(pairs=1, rho=150.0, span=3.6, slow=1.0, cap=1000, settle=0.15),      # 元の形
                dict(pairs=1, rho=200.0, span=3.0, slow=0.8, cap=1000, settle=0.15),      # 大きなアーム（円の端近くまで届く）
                dict(pairs=1, rho=115.0, span=3.6, slow=1.4, cap=1000, settle=0.15)]      # 小さなアームが速く回る
 GEAR2_SHAPES = [dict(pairs=2, rho=135.0, span=3.6, slow=0.5, cap=2000),     # 元の形（4 本）
-                dict(pairs=3, rho=110.0, span=3.6, slow=0.3, cap=3000),     # 6 本。3,000 個まで
+                dict(pairs=3, rho=110.0, span=3.6, slow=0.3, cap=3000, pull=400.0, swirl=150.0),    # 6 本。3,000 個まで。
+                # ↑ アームが小さいので、端に積もった玉が止まる。pull・swirl で中心へ引き戻しつつ回す（12/12 の指摘）
                 dict(pairs=2, rho=185.0, span=2.6, slow=0.5, cap=2000)]     # 4 本。大きく開いたアーム
 
 
@@ -682,7 +684,7 @@ def _squeeze_color(g, look=None):
 
 
 def run_gear(v, rng, pairs=None, rho=150.0, slow=1.0, cap=1000, by_squeezes=True, span=3.6, look=None, settle=None,
-             _probe=None, rec=None):
+             pull=0.0, swirl=0.0, _probe=None, rec=None):
     """円の中心の歯車に、半円のアームが 2 本付いて逆向きに回る。2 本のアームがすれ違うときに
     あいだに挟まれて潰されたボールは 2 個に増える。増えるほど粒が小さくなり、最後は円が割れる。"""
     state0 = rng.getstate()                     # 出だしを試し直すときに、乱数をここへ戻す
@@ -738,7 +740,8 @@ def run_gear(v, rng, pairs=None, rho=150.0, slow=1.0, cap=1000, by_squeezes=True
                 probe_rng = random.Random()
                 probe_rng.setstate(state0)
                 t_first = run_gear(Video("", dry=True), probe_rng, pairs=pairs, rho=rho, slow=slow, cap=cap,
-                                   by_squeezes=by_squeezes, span=span, look=look, _probe=(k_, j_))
+                                   by_squeezes=by_squeezes, span=span, look=look, pull=pull, swirl=swirl,
+                                   _probe=(k_, j_))
                 if 0.6 <= t_first < best[0]:
                     best = (t_first, (k_, j_))
         _probe_used = best[1]
@@ -892,6 +895,13 @@ def run_gear(v, rng, pairs=None, rho=150.0, slow=1.0, cap=1000, by_squeezes=True
                     a = math.atan2(body.velocity.y, body.velocity.x) if spd > 1 else rng.uniform(0, math.tau)
                     k_ = 300 if len(balls) < 8 else 360
                     body.velocity = (math.cos(a) * k_, math.sin(a) * k_)
+                # 端の玉を止まらせない（pull・swirl を指定した形だけ）: 外側の玉ほど強く、中心へ引き戻しながら、ゆっくり回す。
+                # アームが小さい形は、弾かれた玉が端に積もったまま動かなくなる
+                # （2026-12-12 の指摘「最後の方の玉が、端によって動いていないのが気になる」）
+                if (pull or swirl) and d > GEAR_PULL_FROM:
+                    k_ = (d - GEAR_PULL_FROM) / (R - GEAR_PULL_FROM) / v.fps
+                    body.velocity = (body.velocity.x - (dx * pull + dy * swirl) / d * k_,
+                                     body.velocity.y - (dy * pull - dx * swirl) / d * k_)
             pos.append((x, y, col))
         for r_ in rings:
             r_[3] += 1 / v.fps

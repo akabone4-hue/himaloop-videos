@@ -56,6 +56,7 @@ def main():
     ap.add_argument("--quality", default="preview", choices=["final", "preview", "none"])
     ap.add_argument("--step", type=int, default=1)
     ap.add_argument("--only", type=int, default=0, help="このコマだけ描く（見た目の確認用）")
+    ap.add_argument("--slides", type=int, default=1, help="1 = 金の穴から次の皿まで、滑り台でつなぐ。0 = 前の形（空中を落ちる）")
     a = ap.parse_args()
     with open(a.record) as f:
         rec = json.load(f)
@@ -75,10 +76,18 @@ def main():
     def tier_z(k):
         return (n_tiers - 1 - k) * SPACING
 
+    # 皿ごとの向き（上から見た回転）。滑り台なし: 奇数の段は 180 度回っている。
+    # 滑り台あり: 金の穴と次の皿の発射台が、どちらもカメラから見える側に来るように回す
+    # （1 段目の金の穴は手前 → 2 段目の発射台は右。2 段目の金の穴は左 → 3 段目の発射台も左）
+    if a.slides:
+        TH = [0.0] + [(-math.pi / 2 if k % 2 else math.pi / 2) for k in range(1, n_tiers)]
+    else:
+        TH = [0.0 if k % 2 == 0 else math.pi for k in range(n_tiers)]
+
     def world(k, x, y, lift=0.0):
-        """段 k の皿の上の点（上から見た座標。y の正が手前）→ 3D の場所。奇数の段は 180 度回っている。"""
-        s = 1.0 if k % 2 == 0 else -1.0
-        return Vector((s * x, -s * y, tier_z(k) + height(math.hypot(x, y)) + lift))
+        """段 k の皿の上の点（上から見た座標。y の正が手前）→ 3D の場所。"""
+        ca, sa = math.cos(TH[k]), math.sin(TH[k])
+        return Vector((x * ca + y * sa, x * sa - y * ca, tier_z(k) + height(math.hypot(x, y)) + lift))
 
     scene = bpy.context.scene
     for ob in list(bpy.data.objects):
@@ -141,8 +150,7 @@ def main():
         ob.data.materials.clear()
         ob.data.materials.append(material(f"dishmat{k}", linear(rec["colors"][k]), 0.32, 0.15))
         ob.visible_shadow = False                   # 皿は影を落とさない（上の皿の影で、下の皿が暗くならないように）。玉の影は落ちる
-        s = 1.0 if k % 2 == 0 else -1.0
-        ob.rotation_euler = (0.0, 0.0, 0.0 if s > 0 else math.pi)
+        ob.rotation_euler = (0.0, 0.0, TH[k])
         ob.location = (0.0, 0.0, tier_z(k))
         dish_obs.append(ob)
         tier_obs[k].append(ob)
@@ -185,6 +193,71 @@ def main():
     tier_obs[0].append(bpy.context.object)
     pipe_z = top.z + 1.5
 
+    # ---- 滑り台（金の穴の下から、次の皿の発射台まで。皿の外側を回って、ふちに沿う向きで着く）
+    # 2026-12-12 の指摘「上から下に落ちる時に、滑り台みたいにする等にしてみて」「今は上から直接穴に落ちているように見える」
+    SL_END = 0.9                                    # 道のりのこの割合まで、といがある（残りは、ふちを越えて皿に落ちる）
+    TR = RB * 1.7                                   # といの半径
+    slides = {}
+    if a.slides:
+        def smooth(x):
+            x = min(1.0, max(0.0, x))
+            return x * x * (3 - 2 * x)
+        slide_mat = material("slide", linear((255, 200, 80)), 0.35, 0.75, emit=0.25)
+        for k in range(1, n_tiers):
+            ph = world(k - 1, *holes[k - 1][0])
+            pl = world(k, 0.0, land, RB)
+            turn = 1.0 if k % 2 else -1.0           # 着くときの回る向き（上から見て、+ が左回り）。発射の向き（段ごとに逆）と同じ
+            a_h, a_l = math.atan2(ph.y, ph.x), math.atan2(pl.y, pl.x)
+            da = (a_l - a_h) % math.tau if turn > 0 else -((a_h - a_l) % math.tau)
+            hook = max(0.0, 1.05 - abs(da))         # 穴と発射台が同じ向きにあるときは、いったん横へふくらんで戻る
+            r_h, r_l, r_out = math.hypot(ph.x, ph.y), math.hypot(pl.x, pl.y), RD + 0.45
+            z0 = tier_z(k - 1) - 0.3
+            z_end = tier_z(k) + RIM_H + 0.075 + RB + 0.14
+            slides[k] = (a_h, da, hook, turn, r_h, r_l, r_out, z0, z_end, pl.z)
+
+        def slide_pos(k, s):
+            """滑り台の上の玉の中心（s = 0 が穴の下、1 が発射台）。"""
+            a_h, da, hook, turn, r_h, r_l, r_out, z0, z_end, z_l = slides[k]
+            ang = a_h + da * s - turn * hook * math.sin(math.pi * s)
+            r = r_h + (r_out - r_h) * smooth(s / 0.45) if s < 0.75 else r_out + (r_l - r_out) * smooth((s - 0.75) / 0.25)
+            if s <= SL_END:
+                z = z_end + (z0 - z_end) * (1 - s / SL_END) ** 1.4
+            else:
+                z = z_end + (z_l - z_end) * ((s - SL_END) / (1 - SL_END)) ** 2
+            return Vector((r * math.cos(ang), r * math.sin(ang), z))
+
+        for k in range(1, n_tiers):
+            NS, NC = 64, 9
+            verts, faces = [], []
+            s_from = 0.05
+            for i in range(NS + 1):
+                s_ = s_from + (SL_END - s_from) * i / NS
+                p = slide_pos(k, s_)
+                tan = (slide_pos(k, min(SL_END, s_ + 0.004)) - slide_pos(k, max(0.0, s_ - 0.004))).normalized()
+                side = tan.cross(Vector((0.0, 0.0, 1.0)))
+                side = side.normalized() if side.length > 1e-4 else Vector((1.0, 0.0, 0.0))
+                up = side.cross(tan).normalized()
+                c0 = p + up * (TR - RB)             # といの円の中心（玉は底に乗る）
+                for j in range(NC):
+                    al = math.pi * (-0.08 + 1.16 * j / (NC - 1))
+                    verts.append(tuple(c0 + side * (TR * math.cos(al)) - up * (TR * math.sin(al))))
+            for i in range(NS):
+                for j in range(NC - 1):
+                    p_, q_ = i * NC + j, (i + 1) * NC + j
+                    faces.append((p_, q_, q_ + 1, p_ + 1))
+            me = bpy.data.meshes.new(f"slide{k}")
+            me.from_pydata(verts, [], faces)
+            me.update()
+            for poly in me.polygons:
+                poly.use_smooth = True
+            ob = bpy.data.objects.new(f"slide{k}", me)
+            scene.collection.objects.link(ob)
+            sol = ob.modifiers.new("solid", "SOLIDIFY")
+            sol.thickness, sol.offset = 0.035, -1.0
+            ob.data.materials.append(slide_mat)
+            ob.visible_shadow = False
+            tier_obs[k].append(ob)
+
     # ---- 玉（色ごとに、いちばん多いコマの数だけ用意して使い回す）
     looks = [material("ball0", linear((240, 242, 248)), 0.18, 0.0),
              material("ball1", linear((70, 205, 255)), 0.18, 0.0, emit=0.25),
@@ -224,7 +297,11 @@ def main():
         """落ちている途中の玉。段 0 へは管から、ほかは上の段の金の穴から、行き先の皿の発射台（ふち）へ。"""
         end = world(k_to, 0.0, land, RB)
         if k_to == 0:
+            if a.slides:                            # 落ちる時間が長い版: 管の中の高い所から落とす（見えるのは最後だけ）
+                return Vector((end.x, end.y, pipe_z + 7.0 + (end.z - pipe_z - 7.0) * u * u))
             return Vector((end.x, end.y, pipe_z + 2.2 + (end.z - pipe_z - 2.2) * (0.35 * u + 0.65 * u * u)))
+        if a.slides:
+            return slide_pos(k_to, u ** 1.25)
         start = world(k_to - 1, *holes[k_to - 1][0], RB)
         w = u ** 2.4
         return Vector((start.x + (end.x - start.x) * w, start.y + (end.y - start.y) * w,

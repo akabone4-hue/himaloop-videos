@@ -33,6 +33,7 @@ HISTORY = os.path.join(HERE, "stats.json")
 OTHER = os.path.join(HERE, "other_stats.json")     # TikTok・X の数字（手入力。API では取っていない）
 PAGE = os.path.join(os.path.dirname(HERE), "docs", "stats", "README.md")
 RETENTION_PAGE = os.path.join(os.path.dirname(HERE), "docs", "stats", "retention.md")
+RETENTION_ON = False                       # 持ち主が「入れてよい」と言うまで切っておく（2026-12-12 に提案。True にすると毎日 retention.md ができる）
 RETENTION_MAX = 30                         # 1 回に調べる動画の数（1 本ごとに 1 回の問い合わせが要る）
 DATA_URL = os.environ.get("YT_DATA_URL", "https://www.googleapis.com/youtube/v3/videos")
 ANALYTICS_URL = os.environ.get("YT_ANALYTICS_URL", "https://youtubeanalytics.googleapis.com/v2/reports")
@@ -422,6 +423,8 @@ def main():
                          "yt-analytics.readonly の権限が必要です（video/POSTING.md の「数字を自動で集める」を参照）。")
         # どこまで見られたか（新しい動画から RETENTION_MAX 本）。失敗しても、ほかの集計は止めない
         try:
+            if not RETENTION_ON:
+                raise RuntimeError("off (RETENTION_ON)")
             recent = sorted((p for p in posts if video_id(p.get("youtube_url"))), key=lambda p: p["posted_at"], reverse=True)
             ret_rows, ret_err = [], ""
             for p in recent[:RETENTION_MAX]:

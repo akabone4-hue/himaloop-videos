@@ -260,14 +260,21 @@ def run_marble(v, rng):
     return {"result": f"{names[winner]} wins; course: {' > '.join(gimmicks)}", "winner": names[winner]}
 
 
-def jackpot_record(rng, fps3d=30, audio=None):
+JACKPOT3D_FALL = 1.0        # 3D 版で、金の穴から次の皿まで滑り台を下る秒数（2D 版は sims_dish.FALL = 0.42 秒で、空中を落ちる）
+
+
+def jackpot_record(rng, fps3d=30, audio=None, fall=JACKPOT3D_FALL):
     """jackpot（sims_dish）を絵なしで最後まで回し、コマごとの記録と結果を返す。音は audio に入れる。"""
     import sims_dish
     d = engine.Video("", fps=fps3d, dry=True)
     if audio is not None:
         d.audio = audio
     frames = []
-    meta = sims_dish.run_jackpot(d, rng, rec=frames)
+    fall0, sims_dish.FALL = sims_dish.FALL, fall
+    try:
+        meta = sims_dish.run_jackpot(d, rng, rec=frames)
+    finally:
+        sims_dish.FALL = fall0
     counts = [int(c) for c in meta.get("fill", {}).get("holes", "3-4-6").split("-")]
     holes = [[(sims_dish.R_RING * math.cos(math.pi / 2 + j * math.tau / kc), sims_dish.R_RING * math.sin(math.pi / 2 + j * math.tau / kc))
               for j in range(kc)] for kc in counts]
