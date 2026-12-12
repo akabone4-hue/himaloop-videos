@@ -18,6 +18,7 @@
 | `video/KNOWHOW_3D.md` | 3D（Blender）の作り方 |
 | `video/ASSETS.md` | 素材（音・光・質感）の入手先と決まり。公開リポジトリなので CC0 だけ |
 | `docs/stats/README.md` | 再生数（1 日 1 回、自動で更新） |
+| `docs/stats/retention.md` | 動画のどこで人が離れたか（同じく 1 日 1 回） |
 
 ## 道具
 

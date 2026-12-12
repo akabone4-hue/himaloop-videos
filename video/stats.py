@@ -33,8 +33,8 @@ HISTORY = os.path.join(HERE, "stats.json")
 OTHER = os.path.join(HERE, "other_stats.json")     # TikTok・X の数字（手入力。API では取っていない）
 PAGE = os.path.join(os.path.dirname(HERE), "docs", "stats", "README.md")
 RETENTION_PAGE = os.path.join(os.path.dirname(HERE), "docs", "stats", "retention.md")
-RETENTION_ON = False                       # 持ち主が「入れてよい」と言うまで切っておく（2026-12-12 に提案。True にすると毎日 retention.md ができる）
-RETENTION_MAX = 30                         # 1 回に調べる動画の数（1 本ごとに 1 回の問い合わせが要る）
+RETENTION_ON = True                        # 2026-12-12 に持ち主が「動画のどこで離れたかは集計して」。False で止まる
+RETENTION_MAX = 60                         # 1 回に調べる動画の数（1 本ごとに 1 回の問い合わせが要る）
 DATA_URL = os.environ.get("YT_DATA_URL", "https://www.googleapis.com/youtube/v3/videos")
 ANALYTICS_URL = os.environ.get("YT_ANALYTICS_URL", "https://youtubeanalytics.googleapis.com/v2/reports")
 JST = timezone(timedelta(hours=9))
