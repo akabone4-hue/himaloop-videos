@@ -10,6 +10,7 @@ import sims_more
 import sims_pack
 import sims_party
 import sims_bins
+import sims_bridge
 import sims_freeze
 import sims_tug
 import sims_dish
@@ -139,6 +140,11 @@ SIMS = {
         "accept": lambda meta: meta.get("low", 1) <= 0.08 or meta.get("stall", 0) >= 2.0,
         "ja": "試作: 綱引き。速さが倍々になる砲台と、門が多い砲台が、陣地を押し合う",
         "titles": ["陣地を全部取るのはどっち？", "Who takes the whole field?"],
+    },
+    "bridge": {       # 試作（2026-12-12）。「待つ型」。吊り橋に玉を落としていき、切れる瞬間を待つ。投稿の順番には入れない
+        "run": sims_bridge.run_bridge, "length": (24, 38),
+        "ja": "試作: 吊り橋に玉を 1 個ずつ落とす。何個目で切れるか",
+        "titles": ["橋は何個まで耐えられる？", "How many balls until it breaks?"],
     },
     "bins": {         # 試作（2026-12-12）。「待つ型」と「条件の違うレース」を合わせたもの。投稿の順番には入れない
         "run": sims_bins.run_bins, "length": (22, 36),
@@ -584,6 +590,16 @@ COPY.update({
                    "片方は最初は遅く、撃つ速さが何度も2倍になります。もう片方は門の数が多い。陣地を全部取ったほうの勝ち。",
         "ask_en": "Did you think it would come back?", "ask_ja": "巻き返せると思った？",
         "hash": ["#simulation", "#satisfying"], "keys": ["simulation", "tug of war", "cannons", "綱引き シミュレーション"],
+    },
+    "bridge": {
+        "en": ["How many balls until it breaks?", "Every 8th ball is a heavy one - will the bridge hold?", "Watch the load bar"],
+        "ja": ["橋は何個まで耐えられる？", "8個に1個は重い玉。橋は耐えられるか", "上の目盛りが100%になったら切れる"],
+        "rule_en": "Balls drop onto a hanging bridge one by one. Every 8th ball is a big heavy one. "
+                   "The bar shows the strongest pull on the joints - at 100% the bridge snaps.",
+        "rule_ja": "吊り橋に玉を1個ずつ落としていきます。8個に1個は大きくて重い玉。"
+                   "上の目盛りは、つなぎ目にかかるいちばん強い力。100%になると橋が切れます。",
+        "ask_en": "How many did you guess?", "ask_ja": "何個だと思った？",
+        "hash": ["#physics", "#satisfying"], "keys": ["physics simulation", "bridge", "satisfying", "橋 シミュレーション"],
     },
     "escape": {
         "en": ["Can it escape before it gets too big?", "It grows every bounce - will it fit through the gap?",

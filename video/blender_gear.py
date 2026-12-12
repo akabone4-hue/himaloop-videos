@@ -47,6 +47,7 @@ def main():
     ap.add_argument("--quality", default="preview", choices=["final", "preview", "none"])
     ap.add_argument("--step", type=int, default=1)
     ap.add_argument("--only", type=int, default=0, help="このコマだけ描く（見た目の確認用）")
+    ap.add_argument("--studio", default="", help="自作のスタジオの光を使う（soft / warm / neon。blender_studio.py）。空なら今までの光")
     a = ap.parse_args()
     with open(a.record) as f:
         rec = json.load(f)
@@ -169,6 +170,9 @@ def main():
     bpy.ops.object.light_add(type="SUN")
     sun = bpy.context.object
     sun.data.energy = 3.0
+    if a.studio:                                                # 試し中（2026-12-12）。玉に明かりが映りこむ
+        import blender_studio
+        blender_studio.studio_world(wd, look=a.studio, camera_color=(0.10, 0.13, 0.22), flat=(0.10, 0.13, 0.22))
     sun.data.angle = math.radians(2.5)
     sun.rotation_euler = (math.radians(42), 0.0, math.radians(-35))
     bpy.ops.object.camera_add()
