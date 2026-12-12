@@ -32,6 +32,8 @@ POSTS = os.path.join(HERE, "posts.json")
 HISTORY = os.path.join(HERE, "stats.json")
 OTHER = os.path.join(HERE, "other_stats.json")     # TikTok・X の数字（手入力。API では取っていない）
 PAGE = os.path.join(os.path.dirname(HERE), "docs", "stats", "README.md")
+RETENTION_PAGE = os.path.join(os.path.dirname(HERE), "docs", "stats", "retention.md")
+RETENTION_MAX = 30                         # 1 回に調べる動画の数（1 本ごとに 1 回の問い合わせが要る）
 DATA_URL = os.environ.get("YT_DATA_URL", "https://www.googleapis.com/youtube/v3/videos")
 ANALYTICS_URL = os.environ.get("YT_ANALYTICS_URL", "https://youtubeanalytics.googleapis.com/v2/reports")
 JST = timezone(timedelta(hours=9))
@@ -324,6 +326,64 @@ def render(posts, pub, ana, notes, now=None, other=None, buf=None, countries=Non
     return "\n".join(out) + "\n"
 
 
+def fetch_retention(token, vid, start):
+    """1 本の動画の「どこまで見られたか」の曲線。戻り値: ([(動画の中の位置 0〜1, その時点で見ている人の割合), …], エラー文)
+    割合は、再生が始まった数に対する比。繰り返し見られると 1 を超える。"""
+    r = requests.get(ANALYTICS_URL, timeout=30, headers={"Authorization": f"Bearer {token}"}, params={
+        "ids": "channel==MINE", "startDate": start, "endDate": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        "metrics": "audienceWatchRatio", "dimensions": "elapsedVideoTimeRatio", "filters": f"video=={vid}",
+        "sort": "elapsedVideoTimeRatio", "maxResults": 200})
+    if r.status_code != 200:
+        return [], f"HTTP {r.status_code}: {r.text[:200]}"
+    return [(float(a), float(b)) for a, b in (r.json().get("rows") or [])], ""
+
+
+def retention_summary(curve, seconds):
+    """曲線から、表に出す数字を作る: 10% きざみの割合と、いちばん大きく人が減った場所（秒）。"""
+    if len(curve) < 10:
+        return None
+
+    def at(x):
+        return min(curve, key=lambda c: abs(c[0] - x))[1]
+    marks = [at(k / 10) for k in range(1, 11)]
+    # 出だし（最初の 5%）は必ず大きく減るので、そのあとで、5% の幅でいちばん減った場所を探す
+    best, where = 0.0, None
+    for a, wa in curve:
+        if a < 0.08 or a > 0.93:
+            continue
+        drop = wa - at(a + 0.05)
+        if drop > best:
+            best, where = drop, a
+    return {"start": at(0.03), "marks": marks, "drop": best, "drop_at": where,
+            "drop_sec": None if where is None or not seconds else where * seconds}
+
+
+def render_retention(rows, now=None):
+    """rows: [(投稿の記録, 動画 ID, 要約)]。新しい順。"""
+    now = now or datetime.now(JST)
+    out = ["# どこまで見られたか（動画ごと）", "",
+           f"最終更新: {now.strftime('%Y-%m-%d %H:%M')} JST ／ 1 日 1 回、自動で更新されます", "",
+           "## 見方", "",
+           "- 数字は「再生が始まった数を 100 としたとき、動画のその位置で見ている人の数」。繰り返し見られると 100 を超える",
+           "- **出だし**: 最初の 3% の位置。ここが低い動画は、最初の 1 秒で流されている",
+           "- **いちばん減った所**: 出だしを除いて、人がいちばん大きく減った位置（秒）。そこに「飽きる場面」がある",
+           "- YouTube 側の集計に 2〜3 日かかる。再生の少ない動画は出ない", "",
+           "| 投稿日 | 種類 | 長さ | 出だし | 25% | 50% | 75% | 最後 | いちばん減った所 |",
+           "|---|---|---:|---:|---:|---:|---:|---:|---|"]
+    for p, vid, sm in rows:
+        d = datetime.fromisoformat(p["posted_at"]).astimezone(JST)
+        m = sm["marks"]
+        q = [sm["start"], (m[1] + m[2]) / 2, m[4], (m[6] + m[7]) / 2, m[9]]
+        drop = "—" if sm["drop_at"] is None else (
+            f"{sm['drop_sec']:.0f} 秒あたり（−{sm['drop'] * 100:.0f}）" if sm["drop_sec"] is not None
+            else f"{sm['drop_at'] * 100:.0f}% あたり（−{sm['drop'] * 100:.0f}）")
+        out.append(f"| {d.month}/{d.day} {d.hour}:{d.minute:02d} | [{p.get('type', '')}]({p.get('youtube_url', '')}) | "
+                   f"{p.get('duration', 0):.0f} 秒 | " + " | ".join(f"{x * 100:.0f}" for x in q) + f" | {drop} |")
+    if not rows:
+        out.append("| （まだ数字がありません） | | | | | | | | |")
+    return "\n".join(out) + "\n"
+
+
 def main():
     posts = []
     if os.path.exists(POSTS):
@@ -360,6 +420,26 @@ def main():
             print(f"analytics failed: {err}")
             notes.append("平均視聴率などを取得できませんでした。YouTube Analytics API の有効化と、"
                          "yt-analytics.readonly の権限が必要です（video/POSTING.md の「数字を自動で集める」を参照）。")
+        # どこまで見られたか（新しい動画から RETENTION_MAX 本）。失敗しても、ほかの集計は止めない
+        try:
+            recent = sorted((p for p in posts if video_id(p.get("youtube_url"))), key=lambda p: p["posted_at"], reverse=True)
+            ret_rows, ret_err = [], ""
+            for p in recent[:RETENTION_MAX]:
+                vid = video_id(p["youtube_url"])
+                curve, ret_err = fetch_retention(token, vid, (first - timedelta(days=1)).strftime("%Y-%m-%d"))
+                if ret_err:
+                    break
+                sm = retention_summary(curve, p.get("duration"))
+                if sm:
+                    ret_rows.append((p, vid, sm))
+            if ret_err:
+                print(f"retention failed: {ret_err}")
+            if ret_rows or not ret_err:
+                with open(RETENTION_PAGE, "w", encoding="utf-8") as f:
+                    f.write(render_retention(ret_rows))
+            print(f"retention: {len(ret_rows)} videos")
+        except Exception as e:                  # noqa: BLE001 — 新しい集計なので、何があっても本体を巻き込まない
+            print(f"retention skipped: {e!r}")
     buf = {}
     if os.environ.get("BUFFER_API_KEY") and posts:
         buffer_posts, err = fetch_buffer_posts()
