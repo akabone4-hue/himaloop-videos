@@ -135,7 +135,7 @@ def run_bridge(v, rng, limit=None, rec=None):
                     high += v.dt
                     if ts - creak > 0.5 - 0.3 * min(1.0, (worst - 0.85) / 0.15):      # 限界が近いと、きしむ音
                         creak = ts
-                        v.audio.play(ts, 180 + 60 * rng.random(), 0.22, "wood", channel="creak")
+                        v.audio.play(ts, 180 + 60 * rng.random(), 0.4, "wood", channel="creak")
             # 玉が板に当たった音（板の場所ごとに高さが違う = 木琴）
             for item in balls:
                 body = item[0]
@@ -147,9 +147,12 @@ def run_bridge(v, rng, limit=None, rec=None):
                     if broke_at is None and y < Y0 + 260:
                         k = max(0, min(N_PLANK - 1, int((x - X0) / span * N_PLANK)))
                         near_plank = abs(planks[k][0].position.y - y) < RB + PLANK_T + 12
-                        v.audio.note(ts, penta(k if near_plank else 2 + k % 5, 55 if near_plank else 43),
-                                     min(0.5, 0.12 + jolt / 2500) * (1.0 if near_plank else 0.45),
-                                     "marimba" if near_plank else "wood", channel=f"p{k % 4}", min_gap=0.05)
+                        # 板に当たれば、その板の高さの音。玉の山に当たれば、同じ場所の 1 段低い音（山が高くなっても静かにならない）。
+                        # 橋にかかる力が強いほど、音が少しずつ高くなる
+                        up = int(min(1.0, peak) * 5)
+                        v.audio.note(ts, penta(k + up, 55 if near_plank else 50),
+                                     min(0.5, 0.14 + jolt / 2200) * (1.0 if near_plank else 0.85),
+                                     "marimba", channel=f"p{k % 4}", min_gap=0.05)
                     elif broke_at is not None and y > FLOOR_Y - 220 and jolt > 500:
                         landed += 1
                         v.audio.play(ts, 150 + 12 * (landed % 9), 0.3, "thud", channel="land", min_gap=0.07)

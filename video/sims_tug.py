@@ -81,6 +81,8 @@ def run_tug(v, rng, preset=None):
             xs.append((x, FTOP - 34 - row * 30) if i == 0 else (x, FBOT + 34 + row * 30))
         return xs
 
+    for k_, m in enumerate((67, 72)):               # 出だしの合図（最初の 1 秒は条件を読む時間で、弾が出ない）
+        v.audio.note(0.12 + 0.16 * k_, m, 0.5, "glock")
     while True:
         now = v.t
         dt = 1.0 / v.fps
