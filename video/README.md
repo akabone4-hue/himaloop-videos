@@ -9,6 +9,10 @@
 | `grow` | 跳ねるたびにボールが大きくなる。壁に当たるたびに曲が 1 音ずつ進む。回ごとに入れ物の形（円・六角形・四角・五角形）と曲が変わる |
 | `jackpot` | **試作（2026-12-09。順番に入れない）。** 3 段の皿に玉を流し続ける。金の穴に 3 回続けて入る玉が出たら大当たり。斜め上から見た立体風の絵（`sims_dish.py`） |
 | `jackpot3d` | **試作（2026-12-09。順番に入れない）。** `jackpot` の 3D 版。玉の動きは `jackpot` と同じ計算（30 コマ/秒で回す）で、絵だけ `blender_dish.py` が Blender で描く。書き出しに約 1 時間 |
+| `bins` | **試作（2026-12-12。順番に入れない）。** 釘の板の下に、深さの違う 7 つの箱。まん中ほど玉がよく入るが深い。最初にいっぱいになった箱の勝ち（「待つ型」＋「条件の違うレース」） |
+| `bins3d` | **試作（2026-12-12。順番に入れない）。** `bins` の 3D 版（玉の動きは同じ計算。絵だけ `blender_bins.py`） |
+| `gear3d` | **試作（2026-12-12。順番に入れない）。** `gear` の 3D 版（玉の動きは同じ計算。絵だけ `blender_gear.py`） |
+| `slice` | **試作（2026-12-12。順番に入れない）。** 3D。立方体を 15 回切る。切るたびに全部が半分になり、最後は 32,768 個が落ちて山になる。物理は使わず、場所を計算で出す（`blender_slice.py`） |
 | `escape` | **試作（まだ見てもらっていない。順番に入れない）。** 跳ねるたびに大きくなる玉が、大きくなりすぎる前に、輪の回るすき間から抜けられるか |
 | `rings` | 回転する 10 重のリングのすき間から脱出する |
 | `multiply` | リングから脱出するたびにボールが 2 個増える。220 個になるとリングが割れ、全部のボールが 3 個ずつに弾けて飛び散る |
@@ -86,7 +90,7 @@ python video/make.py rings --preview       # 低画質で手早く確認
 | `sims_swarm.py` | rps / rps2 |
 | `sims_party.py` | bomb / plinko / merge / chain |
 | `sims_tower.py` | towers / towers2 / cannons |
-| `sims_3d.py` | marble / faces / chime / chime2 / jackpot3d（3D。絵は `blender_marble.py` / `blender_cloth.py` / `blender_chime.py` / `blender_dish.py` が Blender で描き、ここで文字と音を重ねる） |
+| `sims_3d.py` | marble / faces / chime / chime2 / jackpot3d / gear3d / bins3d / slice（3D。絵は `blender_marble.py` / `blender_cloth.py` / `blender_chime.py` / `blender_dish.py` / `blender_gear.py` / `blender_bins.py` / `blender_slice.py` が Blender で描き、ここで文字と音を重ねる） |
 | `sims_more.py` | weapon / bricks / bricks2 |
 | `sims_pack.py` | fill / gear / gear2 / arms / glass（ボール同士が押し合う型。物理エンジン pymunk を使用） |
 | `sims_board.py` | walls（盤上ゲーム。先に全部の手を決めてから再生する） |

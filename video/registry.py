@@ -9,6 +9,7 @@ import sims_light
 import sims_more
 import sims_pack
 import sims_party
+import sims_bins
 import sims_dish
 import sims_ring
 import sims_squeeze
@@ -122,6 +123,27 @@ SIMS = {
         "accept": lambda meta: meta.get("last_tries", 0) >= 4,
         "ja": "試作: 3 段の皿。金の穴を 3 回続けて通る玉が出るまで、玉を流し続ける",
         "titles": ["金の穴を3回続けて通るのは何個目？", "3 dishes, 1 gold hole each"],
+    },
+    "bins": {         # 試作（2026-12-12）。「待つ型」と「条件の違うレース」を合わせたもの。投稿の順番には入れない
+        "run": sims_bins.run_bins, "length": (22, 36),
+        "accept": lambda meta: meta.get("close", 99) <= 3,      # 2 位があと 3 個以内まで迫った回だけを選ぶ
+        "ja": "試作: 釘の板の下に、深さの違う 7 つの箱。最初にいっぱいになるのは？",
+        "titles": ["7つの箱、最初にいっぱいになるのは？", "7 bins, big and small - which fills up first?"],
+    },
+    "bins3d": {       # 試作（2026-12-12）。bins と同じ動きを、Blender で立体に描く。書き出しに約 1 時間。投稿の順番には入れない
+        "run": sims_3d.run_bins3d, "length": (22, 36), "search": False, "heavy": True,
+        "ja": "試作: bins の 3D 版（玉の動きは同じ計算。絵だけ Blender）",
+        "titles": ["7つの箱、最初にいっぱいになるのは？", "7 bins, big and small - which fills up first?"],
+    },
+    "slice": {        # 試作（2026-12-12）。持ち主の参考動画 1 本目（切るたびに増える 3D）にならった型。投稿の順番には入れない
+        "run": sims_3d.run_slice, "length": (20, 30), "search": False, "heavy": True,
+        "ja": "試作・3D: 立方体を 15 回切る。切るたびに全部が半分になり、最後は 32,768 個の山になる",
+        "titles": ["1個の立方体を15回切ると？", "1 cube, 15 cuts"],
+    },
+    "gear3d": {       # 試作（2026-12-12）。gear と同じ動きを、Blender で立体に描く。書き出しに約 1 時間。投稿の順番には入れない
+        "run": sims_3d.run_gear3d, "length": (24, 42), "search": False, "heavy": True, "variants": True,
+        "ja": "試作: gear の 3D 版（玉の動きは同じ計算。絵だけ Blender）",
+        "titles": ["はさまれると2倍", "Squeezed = x2"],
     },
     "jackpot3d": {    # 試作（2026-12-09）。jackpot と同じ動きを、Blender で立体に描く。書き出しに約 1 時間。投稿の順番には入れない
         "run": sims_3d.run_jackpot3d, "length": (26, 42), "search": False, "heavy": True, "variants": True,
@@ -590,6 +612,18 @@ COMMON_KEYS = ["shorts", "satisfying", "simulation", "physics simulation", "物�
 WEAPON_JA = {"SWORD": "剣", "DAGGER": "短剣", "SPEAR": "槍", "HAMMER": "ハンマー"}
 
 
+COPY["bins"] = {
+    "en": ["7 bins, big and small - which fills up first?", "Big bins get more balls. Small bins need fewer.", "Pick a bin before it fills up"],
+    "ja": ["7つの箱、最初にいっぱいになるのは？", "深い箱ほど玉がよく入る。先にいっぱいになるのは？", "箱を1つ選んで、いっぱいになるのを待つ"],
+    "rule_en": "Balls bounce down through the pegs into 7 bins. The middle bins catch the most balls but are the deepest; "
+               "the edge bins rarely get one but are shallow. The first bin to fill up wins.",
+    "rule_ja": "玉は釘の板を跳ねながら落ちて、7つの箱にたまります。まん中の箱ほど玉がよく入りますが、そのぶん深い。"
+               "端の箱はめったに入りませんが浅い。最初にいっぱいになった箱の勝ちです。",
+    "ask_en": "Which bin did you pick?", "ask_ja": "どの箱を選びましたか？",
+    "hash": ["#ballsimulation", "#satisfying"], "keys": ["ball simulation", "satisfying", "galton board", "plinko", "ボール 箱"],
+}
+COPY["bins3d"] = COPY["bins"]
+COPY["gear3d"] = COPY["gear"]
 COPY["jackpot3d"] = COPY["jackpot"]        # 3D 版は、題名と説明を 2D 版と共有する
 
 

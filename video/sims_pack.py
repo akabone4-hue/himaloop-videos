@@ -682,7 +682,7 @@ def _squeeze_color(g, look=None):
 
 
 def run_gear(v, rng, pairs=None, rho=150.0, slow=1.0, cap=1000, by_squeezes=True, span=3.6, look=None, settle=None,
-             _probe=None):
+             _probe=None, rec=None):
     """円の中心の歯車に、半円のアームが 2 本付いて逆向きに回る。2 本のアームがすれ違うときに
     あいだに挟まれて潰されたボールは 2 個に増える。増えるほど粒が小さくなり、最後は円が割れる。"""
     state0 = rng.getstate()                     # 出だしを試し直すときに、乱数をここへ戻す
@@ -896,6 +896,14 @@ def run_gear(v, rng, pairs=None, rho=150.0, slow=1.0, cap=1000, by_squeezes=True
         for r_ in rings:
             r_[3] += 1 / v.fps
         rings = [r_ for r_ in rings if r_[3] < 0.5][-60:]
+        if rec is not None:                     # 3D 版（gear3d）用: コマごとの玉とアームの場所を書き足す
+            warn_at_ = cap_at if cap_at is not None else full_at
+            rec.append({"p": [[round(x - CX, 1), round(y - CY, 1), list(col)] for x, y, col in pos], "rad": round(rad, 2),
+                        "arms": [round(rotor.angle, 4) for rotor, _p, _a, _b in arms], "n": len(balls),
+                        "warn": None if warn_at_ is None or done_at is not None else round(t - warn_at_, 3),
+                        "done": None if done_at is None else round(t - done_at, 3),
+                        "pts": [[list(q) for q in pts_] for _r, pts_, _a, _b in arms] if not rec else None,
+                        "pairs": pairs, "R": R})
 
         if not v.dry:
             v.begin(bg=(0, 0, 0))

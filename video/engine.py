@@ -143,7 +143,19 @@ def synth_click(freq):
     return (np.sin(2 * np.pi * freq * t) * np.exp(-70 * t) * _env(n, 0.001)).astype(np.float32)
 
 
-SYNTH = {"pluck": synth_pluck, "marimba": synth_marimba, "glock": synth_glock, "wood": synth_wood, "piano": synth_piano, "thud": synth_thud, "pop": synth_pop, "click": synth_click}
+def synth_slice(freq):
+    """刃が通る「シュッ」という音（高さが上がっていく、息のような雑音）。"""
+    n = int(0.24 * SR)
+    t = np.arange(n, dtype=np.float32) / SR
+    f = freq * (1 + 2.2 * t / 0.24)
+    phase = 2 * np.pi * np.cumsum(f) / SR
+    rng = np.random.default_rng(int(freq))
+    noise = rng.standard_normal(n).astype(np.float32)
+    w = (0.35 * np.sin(phase) + 0.65 * noise * np.sin(phase)) * np.sin(np.pi * t / 0.24) ** 2
+    return (w * 0.8).astype(np.float32)
+
+
+SYNTH = {"slice": synth_slice, "pluck": synth_pluck, "marimba": synth_marimba, "glock": synth_glock, "wood": synth_wood, "piano": synth_piano, "thud": synth_thud, "pop": synth_pop, "click": synth_click}
 
 
 class Audio:

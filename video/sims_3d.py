@@ -326,3 +326,179 @@ def run_jackpot3d(v, rng):
     if work:
         _cleanup(work)
     return meta
+
+
+
+def gear_record(rng, fps3d=30, audio=None):
+    """gear（sims_pack）を絵なしで最後まで回し、コマごとの記録と結果を返す。音は audio に入れる。"""
+    import sims_pack
+    d = engine.Video("", fps=fps3d, dry=True)
+    if audio is not None:
+        d.audio = audio
+    frames = []
+    meta = sims_pack.run_gear(d, rng, rec=frames)
+    palette, index = [], {}
+    for fr in frames:                               # 色は番号にして、記録を小さくする
+        for q in fr["p"]:
+            key = tuple(q[2])
+            if key not in index:
+                index[key] = len(palette)
+                palette.append(list(key))
+            q[2] = index[key]
+    rec = {"fps": fps3d, "frames": frames, "palette": palette, "pts": frames[0]["pts"], "R": frames[0]["R"],
+           "pairs": frames[0]["pairs"]}
+    return rec, meta
+
+
+def run_gear3d(v, rng):
+    """gear（挟まれると 2 倍）の 3D 版。玉の動きは 2D 版と同じ計算（30 コマ/秒で回す）。絵だけ Blender で描く。"""
+    rec, meta = gear_record(rng, audio=v.audio)
+    frames = rec["frames"]
+    work = None
+    if not v.dry:
+        def setup(work_dir):
+            path = os.path.join(work_dir, "record.json")
+            with open(path, "w") as f:
+                json.dump(rec, f)
+            return ["--record", path]
+        work, _info = _blender("blender_gear.py", "gear.json", v, rng, setup=setup)
+        band = _top_band(380)
+    rep = max(1, round(v.fps / rec["fps"]))
+    for f, fr in enumerate(frames, start=1):
+        if not v.dry:
+            img = _frame(work, f)
+        for _ in range(rep):
+            if not v.dry:
+                v.surf.blit(img, (0, 0))
+                v.surf.blit(band, (0, 0))
+                v.text("Squeezed = x2", 100, (CX, 230))
+                v.text(f"{fr['n']:,}", 150, (CX, 1600))
+            v.end(glow=0.0)
+    if work:
+        _cleanup(work)
+    return meta
+
+
+SLICE_CUTS = 15           # 切る回数（15 回で 32×32×32 = 32,768 個）
+SLICE_FIRST = 2.3         # 最初の間（秒）。切るたびに SLICE_RATIO 倍に縮む（だんだん速くなる）
+SLICE_RATIO = 0.875
+SLICE_MIN = 0.55          # いちばん短い間
+
+
+def run_slice(v, rng):
+    """立方体を 15 回切る。1 回切るたびに全部のかけらが半分になり、最後は 32,768 個が落ちて山になる。
+    物理は使わない（場所は全部、時刻から計算で出す）。絵は blender_slice.py。"""
+    fps3d = 30
+    t, gap = 1.0, SLICE_FIRST
+    cuts, sweep, part = [], [], []
+    for _ in range(SLICE_CUTS):
+        cuts.append(round(t, 3))
+        sweep.append(round(max(0.2, gap * 0.38), 3))
+        part.append(round(max(0.18, gap * 0.34), 3))
+        t += max(SLICE_MIN, gap)
+        gap *= SLICE_RATIO
+    fall_at = round(t + 0.5, 3)
+    total = fall_at + 4.2
+    plan = {"fps": fps3d, "total": total, "cuts": cuts, "sweep": sweep, "part": part, "fall_at": fall_at, "hue": rng.random()}
+    # ---- 音: 切るたびに「シュッ」と、だんだん高くなる鉄琴。最後に崩れる音
+    for i, c in enumerate(cuts):
+        v.audio.play(c, 420 + 55 * i, 0.5, "slice")
+        v.audio.note(c + sweep[i] * 0.55, engine.penta(i, 60), 0.5, "glock")
+    for _ in range(170):
+        dt_ = rng.uniform(0.25, 1.75) ** 1.0
+        v.audio.play(fall_at + dt_, rng.uniform(380, 900), rng.uniform(0.05, 0.16), "wood")
+    v.audio.play(fall_at + 0.9, 70, 0.8, "thud")
+    for i, m in enumerate((60, 64, 67, 72, 76)):
+        v.audio.note(fall_at + 1.9 + 0.07 * i, m, 0.7, "piano")
+    work = None
+    n_frames = int(total * fps3d)
+    if not v.dry:
+        def setup(work_dir):
+            path = os.path.join(work_dir, "plan.json")
+            with open(path, "w") as f:
+                json.dump(plan, f)
+            return ["--plan", path]
+        work, info = _blender("blender_slice.py", "slice.json", v, rng, setup=setup)
+        n_frames = info["n_frames"]
+        band = _top_band(360)
+    rep = max(1, round(v.fps / fps3d))
+    for f in range(1, n_frames + 1):
+        t = (f - 1) / fps3d
+        done = sum(1 for i, c in enumerate(cuts) if t >= c + sweep[i] * 0.55)
+        if not v.dry:
+            img = _frame(work, f)
+        for j in range(rep):
+            if not v.dry:
+                tt = t + j / v.fps
+                v.surf.blit(img, (0, 0))
+                v.surf.blit(band, (0, 0))
+                v.text(f"1 cube, {SLICE_CUTS} cuts", 100, (CX, 150))
+                v.text("Every cut doubles the pieces", 56, (CX, 232), color=(205, 210, 225), outline=4)
+                last = max([c + sweep[i] * 0.55 for i, c in enumerate(cuts) if tt >= c + sweep[i] * 0.55], default=-9.0)
+                pop = max(0.0, 1.0 - (tt - last) / 0.18)
+                v.text(f"CUT {done}", 64, (CX, 1545), color=(190, 235, 255), outline=4)
+                v.text(f"{2 ** done:,}", int(150 * (1 + 0.16 * pop)), (CX, 1665))
+            v.end(glow=0.0)
+    if work:
+        _cleanup(work)
+    return {"result": f"{SLICE_CUTS} cuts -> {2 ** SLICE_CUTS} cubes"}
+
+
+def bins_record(rng, fps3d=30, audio=None):
+    """bins（sims_bins）を絵なしで最後まで回し、コマごとの記録と結果を返す。音は audio に入れる。"""
+    import sims_bins as sb
+    d = engine.Video("", fps=fps3d, dry=True)
+    if audio is not None:
+        d.audio = audio
+    frames = []
+    meta = sb.run_bins(d, rng, rec=frames)
+    rec = {"fps": fps3d, "frames": frames, "geo": frames[0]["geo"], "x0": sb.X0, "x1": sb.X1, "line_y": sb.LINE_Y,
+           "bin_w": sb.BIN_W, "rb": sb.RB, "peg_r": sb.PEG_R, "colors": [list(c) for c in sb.BIN_COLORS], "names": sb.BIN_NAMES}
+    return rec, meta
+
+
+def run_bins3d(v, rng):
+    """bins（どの箱が先にいっぱいになる？）の 3D 版。玉の動きは 2D 版と同じ計算（30 コマ/秒で回す）。絵だけ Blender。"""
+    rec, meta = bins_record(rng, audio=v.audio)
+    frames, geo, names, colors = rec["frames"], rec["geo"], rec["names"], [tuple(c) for c in rec["colors"]]
+    work = None
+    if not v.dry:
+        def setup(work_dir):
+            path = os.path.join(work_dir, "record.json")
+            with open(path, "w") as f:
+                json.dump(rec, f)
+            return ["--record", path]
+        work, info = _blender("blender_bins.py", "bins.json", v, rng, setup=setup)
+        band = _top_band(300)
+    rep = max(1, round(v.fps / rec["fps"]))
+    n_bins = len(colors)
+    for f, fr in enumerate(frames, start=1):
+        if not v.dry:
+            img = _frame(work, f)
+        for _ in range(rep):
+            if not v.dry:
+                win = fr["winner"]
+                v.surf.blit(img, (0, 0))
+                v.surf.blit(band, (0, 0))
+                v.text(f"{n_bins} bins, big and small", 84, (CX, 120))
+                if win is None:
+                    v.text("Which one fills up first?", 60, (CX, 196), color=(200, 205, 220), outline=4)
+                else:
+                    v.text(f"{names[win]} filled up first", 64, (CX, 196), color=colors[win], outline=4)
+                for k in range(n_bins):
+                    lx, ly = info["label"][k]
+                    dim = 0.4 if (win is not None and k != win) else 1.0
+                    v.text(f"{fr['counts'][k]}/{geo['caps'][k]}", 40, (lx, ly),
+                           color=mix((7, 8, 16), mix(colors[k], (255, 255, 255), 0.35), dim), outline=3)
+                    left = geo["caps"][k] - fr["counts"][k]
+                    if win is None and 0 < left <= 4:
+                        v.text(f"{left} left", 38, (lx, ly + 44), color=(255, 255, 255), outline=3)
+                if win is None:
+                    v.text(f"BALL #{fr['fed']:,}", 104, (CX, 1700))
+                else:
+                    v.text("FULL!", 170, (CX, 1700), color=colors[win], outline=8)
+            v.end(glow=0.0)
+    if work:
+        _cleanup(work)
+    return meta
+
