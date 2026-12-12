@@ -11,6 +11,7 @@ import sims_pack
 import sims_party
 import sims_bins
 import sims_bridge
+import sims_wreck
 import sims_freeze
 import sims_tug
 import sims_dish
@@ -145,6 +146,12 @@ SIMS = {
         "run": sims_bridge.run_bridge, "length": (24, 38),
         "ja": "試作: 吊り橋に玉を 1 個ずつ落とす。何個目で切れるか",
         "titles": ["橋は何個まで耐えられる？", "How many balls until it breaks?"],
+    },
+    "wreck": {        # 作りかけ（2026-12-12）。持ち主には見せていない（直す点は IDEAS.md）。「待つ型」。振り子の鉄球が塔を打つ。てっぺんの王様が落ちたら終わり。投稿の順番には入れない
+        "run": sims_wreck.run_wreck, "length": (22, 42),
+        "accept": lambda meta: meta.get("down") and meta.get("hits", 0) >= 7,
+        "ja": "試作: 鉄球が 1 回ごとに 15% ずつ重くなる。何回目で、塔の上の王様を落とせるか",
+        "titles": ["何回目で王様が落ちる？", "Which hit knocks the king down?"],
     },
     "bins": {         # 試作（2026-12-12）。「待つ型」と「条件の違うレース」を合わせたもの。投稿の順番には入れない
         "run": sims_bins.run_bins, "length": (22, 36),
@@ -600,6 +607,16 @@ COPY.update({
                    "上の目盛りは、つなぎ目にかかるいちばん強い力。100%になると橋が切れます。",
         "ask_en": "How many did you guess?", "ask_ja": "何個だと思った？",
         "hash": ["#physics", "#satisfying"], "keys": ["physics simulation", "bridge", "satisfying", "橋 シミュレーション"],
+    },
+    "wreck": {
+        "en": ["Which hit knocks the king down?", "The wrecking ball gets 15% heavier every swing", "How long can the king stay on top?"],
+        "ja": ["何回目で王様が落ちる？", "鉄球は1回ごとに15%ずつ重くなる", "王様はいつまで塔の上にいられるか"],
+        "rule_en": "A wrecking ball swings into a brick tower. Every swing it gets 15% heavier. "
+                   "The golden king sits on top - when he falls off, it is over.",
+        "rule_ja": "振り子の鉄球が、れんがの塔にぶつかります。鉄球は1回ごとに15%ずつ重くなります。"
+                   "てっぺんの金色の王様が塔から落ちたら終わり。",
+        "ask_en": "Which hit did you guess?", "ask_ja": "何回目だと思った？",
+        "hash": ["#physics", "#satisfying"], "keys": ["physics simulation", "wrecking ball", "satisfying", "鉄球 シミュレーション"],
     },
     "escape": {
         "en": ["Can it escape before it gets too big?", "It grows every bounce - will it fit through the gap?",

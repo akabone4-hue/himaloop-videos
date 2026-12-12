@@ -15,6 +15,7 @@
 | `slice` | **試作（2026-12-12。順番に入れない）。** 3D。立方体を 15 回切る。切るたびに全部が半分になり、最後は 32,768 個が落ちて山になる。物理は使わず、場所を計算で出す（`blender_slice.py`） |
 | `freeze` | **試作（2026-12-12。順番に入れない）。** 回る輪にすき間が 1 つ。玉は 3 秒で外へ出ないと、その場で固まって次の玉のじゃまになる。1 個が出たら終わり（「待つ型」）。試し書き出しと本番で結果が同じ |
 | `bridge` | **試作（2026-12-12。順番に入れない）。** 吊り橋に玉を 1 個ずつ落とす。8 個に 1 個は大きくて重い玉。つなぎ目の力が限界（上の目盛りが 100%）を超えると橋が切れて、全部が谷に落ちる（「待つ型」）。板は木琴になっていて、当たった場所で音の高さが変わる |
+| `wreck` | **作りかけ（2026-12-12。持ち主には見せていない。順番に入れない）。** 自分で見て、まだ面白くないと判断した（直す点は `IDEAS.md`）。振り子の鉄球が、れんがの塔を打つ。1 回ごとに 15% ずつ重くなる。当たるたびに、れんががずれていき、てっぺんの金色の「王様」が落ちたら終わり（「待つ型」） |
 | `tug` | **試作（2026-12-12。順番に入れない）。** 綱引き。上下の砲台が撃ち合い、1 発ごとに相手の陣地を 1 マス取る。片方は速さが倍々、もう片方は門が多い。数字は「最後の 1 段まで押されてから巻き返すか、押し切られるか」がきわどくなる組（`TUG_PRESETS`）。`cannons` の「待つ型」版 |
 | `escape` | **試作（まだ見てもらっていない。順番に入れない）。** 跳ねるたびに大きくなる玉が、大きくなりすぎる前に、輪の回るすき間から抜けられるか |
 | `rings` | 回転する 10 重のリングのすき間から脱出する |
@@ -93,7 +94,7 @@ python video/make.py rings --preview       # 低画質で手早く確認
 | `sims_swarm.py` | rps / rps2 |
 | `sims_party.py` | bomb / plinko / merge / chain |
 | `sims_tower.py` | towers / towers2 / cannons |
-| `sims_bins.py` / `sims_freeze.py` / `sims_tug.py` / `sims_bridge.py` | bins / freeze / tug / bridge（2026-12-12 の試作。どれも 2D） |
+| `sims_bins.py` / `sims_freeze.py` / `sims_tug.py` / `sims_bridge.py` / `sims_wreck.py` | bins / freeze / tug / bridge / wreck（2026-12-12 の試作。どれも 2D） |
 | `blender_studio.py` | 3D 用の自作の「スタジオの光」（映りこみ用の背景を数式で作る）。試し中。使い方と試した結果は `KNOWHOW_3D.md` §14 |
 | `sims_3d.py` | marble / faces / chime / chime2 / jackpot3d / gear3d / bins3d / slice（3D。絵は `blender_marble.py` / `blender_cloth.py` / `blender_chime.py` / `blender_dish.py` / `blender_gear.py` / `blender_bins.py` / `blender_slice.py` が Blender で描き、ここで文字と音を重ねる） |
 | `sims_more.py` | weapon / bricks / bricks2 |
