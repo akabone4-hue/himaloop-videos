@@ -1,6 +1,6 @@
 # 投稿一覧
 
-最終更新: 2026-12-09 07:15 JST ／ 新しい動画が上に並びます
+最終更新: 2026-12-12 07:12 JST ／ 新しい動画が上に並びます
 
 YouTube・TikTok・X へは自動で投稿されます（TikTok と X は、YouTube の約 10 分後に Buffer 経由）。
 下のリンクと文面は、手で投稿し直したいとき用です。
@@ -11,6 +11,132 @@ YouTube・TikTok・X へは自動で投稿されます（TikTok と X は、YouT
 2. 「TikTok の投稿画面を開く」を押し、保存した mp4 を選ぶ
 3. 下の文面の右上にあるコピーボタンを押し、説明欄に貼って投稿する
 4. X も同じ手順で、X 用の文面を貼る
+
+---
+
+## 12/12（土） One step away... then a wall
+
+- 種類: 王冠を目指して壁で邪魔し合う盤上ゲーム ／ 長さ: 41.8秒
+- **[動画をダウンロード](https://github.com/akabone4-hue/himaloop-videos/releases/download/videos/walls_202612120.mp4)**（walls_202612120.mp4）
+- YouTube: https://www.youtube.com/shorts/hsUlrsW102w
+
+**TikTok** ／ [TikTok の投稿画面を開く](https://www.tiktok.com/tiktokstudio/upload)
+
+````text
+One step away... then a wall
+#boardgame #satisfying #simulation #fyp
+````
+
+**X** ／ [X の投稿画面を開く](https://x.com/compose/post)
+
+````text
+One step away... then a wall
+````
+
+---
+
+## 12/11（金） 1 cannon vs a wall of glass
+
+- 種類: 右の砲台がガラスを撃つ。当たったボールは消えてガラスが欠け、外れてくぼみに落ちたボールは倍率ぶん増えて撃ち直される ／ 長さ: 38.9秒
+- **[動画をダウンロード](https://github.com/akabone4-hue/himaloop-videos/releases/download/videos/glass_202612111.mp4)**（glass_202612111.mp4）
+- YouTube: https://www.youtube.com/shorts/Gc5-R-i9B-U
+
+**TikTok** ／ [TikTok の投稿画面を開く](https://www.tiktok.com/tiktokstudio/upload)
+
+````text
+1 cannon vs a wall of glass
+#ballsimulation #asmr #satisfying #simulation #fyp
+````
+
+**X** ／ [X の投稿画面を開く](https://x.com/compose/post)
+
+````text
+1 cannon vs a wall of glass
+````
+
+---
+
+## 12/11（金） 1 strong ball vs 6 weak ones - who digs through first?
+
+- 種類: 条件の違うブロック掘りレース（強い 1 個／2 個／弱い 6 個） ／ 長さ: 27.6秒
+- **[動画をダウンロード](https://github.com/akabone4-hue/himaloop-videos/releases/download/videos/bricks2_202612110.mp4)**（bricks2_202612110.mp4）
+- YouTube: https://www.youtube.com/shorts/JKzG0iStHI8
+
+**TikTok** ／ [TikTok の投稿画面を開く](https://www.tiktok.com/tiktokstudio/upload)
+
+````text
+1 strong ball vs 6 weak ones - who digs through first?
+#brickbreaker #ballrace #satisfying #simulation #fyp
+````
+
+**X** ／ [X の投稿画面を開く](https://x.com/compose/post)
+
+````text
+1 strong ball vs 6 weak ones - who digs through first?
+````
+
+---
+
+## 12/10（木） 1 ball becomes 220
+
+- 種類: 脱出するたびにボールが 2 個増える ／ 長さ: 38.1秒
+- **[動画をダウンロード](https://github.com/akabone4-hue/himaloop-videos/releases/download/videos/multiply_202612102.mp4)**（multiply_202612102.mp4）
+- YouTube: https://www.youtube.com/shorts/aXlq4ZICVO4
+
+**TikTok** ／ [TikTok の投稿画面を開く](https://www.tiktok.com/tiktokstudio/upload)
+
+````text
+1 ball becomes 220
+#bouncingball #ballescape #satisfying #simulation #fyp
+````
+
+**X** ／ [X の投稿画面を開く](https://x.com/compose/post)
+
+````text
+1 ball becomes 220
+````
+
+---
+
+## 12/10（木） Ode to Joy played by a bouncing ball
+
+- 種類: 曲に合わせて跳ねるボール（1 バウンド = 1 音） ／ 長さ: 24.6秒
+- **[動画をダウンロード](https://github.com/akabone4-hue/himaloop-videos/releases/download/videos/music_202612100.mp4)**（music_202612100.mp4）
+- YouTube: https://www.youtube.com/shorts/4dM-j3i112Q
+
+**TikTok** ／ [TikTok の投稿画面を開く](https://www.tiktok.com/tiktokstudio/upload)
+
+````text
+Ode to Joy played by a bouncing ball
+#bouncingball #classicalmusic #satisfying #simulation #fyp
+````
+
+**X** ／ [X の投稿画面を開く](https://x.com/compose/post)
+
+````text
+Ode to Joy played by a bouncing ball
+````
+
+---
+
+## 12/9（水） Last ball standing wins
+
+- 種類: HP 制のボールバトル（最後の 1 個が勝ち） ／ 長さ: 26.6秒
+- **[動画をダウンロード](https://github.com/akabone4-hue/himaloop-videos/releases/download/videos/battle_202612092.mp4)**（battle_202612092.mp4）
+- YouTube: https://www.youtube.com/shorts/lxc2InXlDU0
+
+**TikTok** ／ [TikTok の投稿画面を開く](https://www.tiktok.com/tiktokstudio/upload)
+
+````text
+Last ball standing wins
+#ballbattle #battleroyale #satisfying #simulation #fyp
+````
+
+**X** ／ [X の投稿画面を開く](https://x.com/compose/post)
+
+````text
+Last ball standing wins
+````
 
 ---
 
