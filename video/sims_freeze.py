@@ -24,6 +24,8 @@ SPEED = 1270.0       # 玉の出だしの速さ
 GRAV = 550.0
 WAIT = 0.35          # 固まってから、次の玉が出るまで
 END_HOLD = 2.8
+MAX_BALLS = 16       # ここまで固まったら「出口なし」で終わる（固まった玉に囲まれて、いつまでも出られない回があるため。
+                     # 投稿に選ばれるのは 11 個目までに出る回なので、選ばれた回では起きない）
 BG = (8, 9, 16)
 
 
@@ -145,6 +147,9 @@ def run_freeze(v, rng, rec=None):
                 v.audio.note(ts, penta(2, 45), 0.5, "piano")
                 ball = None
                 next_at = ts + WAIT
+                if len(frozen) >= MAX_BALLS:
+                    stuck, done_at = True, ts
+                    v.audio.play(ts, 110, 0.7, "thud")
         if ball is not None and ball[4] < 1.0:              # 残り 1 秒から、こつこつ鳴らす
             k = int(ball[4] / 0.25)
             if k < last_tick:
