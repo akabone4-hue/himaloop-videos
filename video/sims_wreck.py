@@ -17,16 +17,16 @@ from engine import CX, Particles, mix, penta
 BG = (8, 9, 16)
 GROUND = 1500.0
 PIVOT = (350.0, 390.0)
-ROPE = 660.0
+ROPE = 670.0
 ANGLE = math.radians(32)      # 引き上げる角度
-R0, R_GROW = 34.0, 1.07       # 鉄球の半径と、1 回ごとの伸び
-M0, M_GROW = 3.0, 1.15        # 鉄球の重さと、1 回ごとの伸び（15% ずつ重くなる）
-COLS, ROWS = 3, 10
-BW, BH = 58.0, 56.0
-TOWER_X = 640.0               # 塔の左はし
-BRICK_M = 2.0
+R0, R_GROW = 44.0, 1.06       # 鉄球の半径と、1 回ごとの伸び
+M0, M_GROW = 8.0, 1.15        # 鉄球の重さと、1 回ごとの伸び（15% ずつ重くなる）
+COLS, ROWS = 3, 12
+BW, BH = 84.0, 60.0
+TOWER_X = 620.0               # 塔の左はし
+BRICK_M = 3.0
 BRICK_F = 0.35                # れんがの摩擦。低めにして、当たるたびに少しずつずれるようにする（0.75 だと、5 回目まで何も起きない）
-KING = 66.0
+KING = 90.0
 PULL = 0.7                    # 引き上げにかける秒数
 SWING_MAX = 2.3               # 放してから、次の引き上げまでの最長の秒数
 MAX_HITS = 18
@@ -45,11 +45,14 @@ def run_wreck(v, rng, rec=None):
         sp.add(s)
     bricks = []
     for row in range(ROWS):
-        for col in range(COLS):
-            m = BRICK_M * rng.uniform(0.92, 1.08)
-            body = pymunk.Body(m, pymunk.moment_for_box(m, (BW, BH)))
-            body.position = (TOWER_X + BW * (col + 0.5) + rng.uniform(-1.2, 1.2), GROUND - 8 - BH * (row + 0.5))
-            shape = pymunk.Poly.create_box(body, (BW - 1.5, BH - 1.5), radius=0.7)
+        # 互い違いに積む: 奇数の段は、両はしが半分の幅
+        spans = [(c * BW, BW) for c in range(COLS)] if row % 2 == 0 else (
+            [(0.0, BW / 2)] + [(BW / 2 + c * BW, BW) for c in range(COLS - 1)] + [(BW * (COLS - 0.5), BW / 2)])
+        for col, (x_left, wd) in enumerate(spans):
+            m = BRICK_M * (wd / BW) * rng.uniform(0.92, 1.08)
+            body = pymunk.Body(m, pymunk.moment_for_box(m, (wd, BH)))
+            body.position = (TOWER_X + x_left + wd / 2 + rng.uniform(-1.0, 1.0), GROUND - 8 - BH * (row + 0.5))
+            shape = pymunk.Poly.create_box(body, (wd - 1.5, BH - 1.5), radius=0.7)
             shape.friction, shape.elasticity = BRICK_F, 0.02
             sp.add(body, shape)
             bricks.append([body, shape, (row * 3 + col * 5) % 7, (0.0, 0.0)])
@@ -122,7 +125,8 @@ def run_wreck(v, rng, rec=None):
                     parts.burst(rng, (body.position.x + ball[3], body.position.y), (255, 220, 160), n=int(10 + 50 * power),
                                 speed=300 + 500 * power, life=0.5, gravity=True)
                 back = struck and body.velocity.x < 0 and body.position.x < PIVOT[0] - 40 and abs(body.velocity.y) < 60
-                if (back or ts - phase_at > SWING_MAX) and done_at is None and hit_n < MAX_HITS:
+                settle = struck and ts - phase_at > 1.2 and abs(kb.angular_velocity) > 0.3    # 王様がぐらついている間は、次を始めない
+                if (back or ts - phase_at > SWING_MAX) and not settle and done_at is None and hit_n < MAX_HITS:
                     pull_from = (body.position.x, body.position.y)
                     sp.remove(*ball[:3])
                     ball = None
@@ -187,7 +191,7 @@ def run_wreck(v, rng, rec=None):
             v.circle((225, 230, 240), (bx + ox, by + oy), br + 3)
             v.circle((92, 102, 128), (bx + ox, by + oy), br)
             v.circle((150, 160, 186), (bx - br * 0.3 + ox, by - br * 0.3 + oy), br * 0.35)
-            n_show = max(1, hit_n + (1 if phase == "pull" and done_at is None else 0))
+            n_show = max(1, hit_n + (1 if phase == "pull" and done_at is None and hit_n < MAX_HITS else 0))
             v.text(f"x{M_GROW ** (n_show - 1):.1f}" if n_show > 1 else "x1", max(26, int(br * 0.62)), (bx + ox, by + oy), outline=3)
             parts.draw(v)
             v.text("Which hit knocks the king down?", 70, (CX, 132))
