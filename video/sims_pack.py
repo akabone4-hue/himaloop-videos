@@ -667,6 +667,7 @@ GEAR_LAST_BURST = 0.08      # settle のとき、上限のあとにこれだけ�
 GEAR_OVER = 1.6             # 同じく、上限の何倍まで増えたら待つのをやめるか
 GEAR_OVER_SECS = 4.0        # 同じく、何秒たったら待つのをやめるか
 GEAR_PULL_FROM = 200.0       # pull・swirl が効きはじめる、中心からの距離
+GEAR_PULL_N = (300, 800)     # pull・swirl が効きはじめる玉の数と、全開になる玉の数
 GEAR_START_TRIES = 16         # 最初の 1 個を置く向きを、何通り試すか
 GEAR_START_RADII = (170, 120, 220)      # 同じく、中心からの距離（先頭が元の値）
 GEAR_SHAPES = [dict(pairs=1, rho=150.0, span=3.6, slow=1.0, cap=1000, settle=0.15),      # 元の形
@@ -898,8 +899,10 @@ def run_gear(v, rng, pairs=None, rho=150.0, slow=1.0, cap=1000, by_squeezes=True
                 # 端の玉を止まらせない（pull・swirl を指定した形だけ）: 外側の玉ほど強く、中心へ引き戻しながら、ゆっくり回す。
                 # アームが小さい形は、弾かれた玉が端に積もったまま動かなくなる
                 # （2026-12-12 の指摘「最後の方の玉が、端によって動いていないのが気になる」）
-                if (pull or swirl) and d > GEAR_PULL_FROM:
+                # 玉が少ないうちは掛けない（何もない所で玉の道すじが曲がって見えるため）。300 個から効きはじめ、800 個で全開
+                if (pull or swirl) and d > GEAR_PULL_FROM and len(balls) > GEAR_PULL_N[0]:
                     k_ = (d - GEAR_PULL_FROM) / (R - GEAR_PULL_FROM) / v.fps
+                    k_ *= min(1.0, (len(balls) - GEAR_PULL_N[0]) / (GEAR_PULL_N[1] - GEAR_PULL_N[0]))
                     body.velocity = (body.velocity.x - (dx * pull + dy * swirl) / d * k_,
                                      body.velocity.y - (dy * pull - dx * swirl) / d * k_)
             pos.append((x, y, col))
